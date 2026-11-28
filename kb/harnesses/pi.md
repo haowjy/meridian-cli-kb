@@ -1,6 +1,6 @@
 # Pi
 
-A spawned Pi session stays open for follow-up turns while tracked work or delivery is outstanding. Pi's managed Bash, spawn watcher and Python observer keep separate evidence of execution, native message admission and public observation; spawn rows stay the authority for child membership. Contracts: the source checkout's `src/meridian/pi_runtime/.context/CONTEXT.md` and `delivery-contract.md`; Pi drain: `src/meridian/lib/streaming/.context/pi-drain.md`.
+A spawned Pi session stays open for follow-up turns while tracked work or delivery is outstanding. Pi's managed Bash, spawn watcher and Python observer keep separate evidence of execution, native message admission and public observation; spawn rows stay the authority for child membership. Contracts: the source checkout's `src/meridian/pi_runtime/.context/CONTEXT.md` and `delivery-contract.md`; Pi drain: `src/meridian/lib/harness/.context/pi-drain.md`.
 
 ## Quiescence
 

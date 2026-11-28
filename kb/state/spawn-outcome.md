@@ -1,6 +1,6 @@
 # Spawn outcome
 
-Readers derive whether a launch is live from its lock and never write or signal; one writer publishes a launch's terminal outcome, and only the holder of a claimed lock writes a dead launch's outcome. Contracts: the source checkout's `src/meridian/lib/state/AGENTS.md` and `src/meridian/lib/core/.context/CONTEXT.md`.
+Readers derive whether a launch is live from its lock and never write or signal; one writer publishes a launch's terminal outcome, and only the holder of a claimed lock writes a dead launch's outcome. Contracts: the source checkout's `src/meridian/lib/state/AGENTS.md` and `src/meridian/lib/spawn/.context/CONTEXT.md`.
 
 ## The launch lock is the liveness evidence
 
@@ -22,7 +22,7 @@ Destructive selection and repair use stored status: an active row whose runner d
 
 ## Only a claim authorizes the repair write
 
-The repairer must claim the free lock, and the claim rechecks the observed launch number, so a cancel or repair aimed at an earlier launch can't finalize a reopened one. Cancel likewise pins the observed launch and uses the claim or a birth-checked runner signal ([cancel contract](https://github.com/haowjy/meridian-cli/blob/main/src/meridian/lib/core/.context/cancel.md)).
+The repairer must claim the free lock, and the claim rechecks the observed launch number, so a cancel or repair aimed at an earlier launch can't finalize a reopened one. Cancel likewise pins the observed launch and uses the claim or a birth-checked runner signal ([cancel contract](https://github.com/haowjy/meridian-cli/blob/main/src/meridian/lib/spawn/.context/cancel.md)).
 
 The reaper records cleanup targets before finalizing and keeps failed claims for retry: finalization and process cleanup are separate, and a crash after writing the outcome must not erase evidence of remaining work. Exactly-once cleanup gating was rejected for the same reason: a process that dies after recording the gate but before terminating the target would leave the target running forever. Unknown process identity and access errors never authorize terminating a primary's scope ([process scope](../launch/process-scope.md)).
 
