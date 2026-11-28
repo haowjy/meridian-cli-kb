@@ -1,6 +1,6 @@
 # Saved machines
 
-A session on one machine can read and message a session on another: `meridian spawn list --global --machine <name>`, `meridian session log <machine>/<id>`, `meridian message <machine>/<id> "…"`. The command surface is in meridian-cli `docs/commands.md` ("Machines"); the call and its failure split are in the source checkout's `src/meridian/lib/machines/AGENTS.md`; the identity file, the saved list and their locks are in `src/meridian/lib/state/.context/CONTEXT.md`. This page holds the reasons that span them.
+Any command runs on a saved machine as if typed there: `meridian <command> --machine <name>`, or a reference `<name>/<id>` that says where the command runs, such as `meridian spawn cancel minibox/p12` or `meridian message minibox/c2041 "…"`. What it printed there and its exit status come back unchanged. The command surface is in meridian-cli `docs/commands.md` ("Machines"); the call, its failure split, the caller's limits and the recorded `PATH` are in the source checkout's `src/meridian/lib/machines/AGENTS.md`; where `main` decides to forward, and the `Target`, `effect`, `live` and `needs_project` markers, are in `src/meridian/cli/AGENTS.md`; the identity file, the saved list and their locks are in `src/meridian/lib/state/.context/CONTEXT.md`. This page holds the reasons that span them.
 
 ## Plain SSH, peer to peer
 
@@ -8,17 +8,59 @@ The owner chose plain SSH between peers: no Meridian daemon listens for other ma
 
 Each call is a new connection. Measured from a Linux desktop to a Mac mini on the same tailnet, a new connection took 0.22 s and a read about 0.63 s, small against meridian-comms' 30 s poll, so nothing reuses connections. SSH's own reuse (`ControlMaster`) would leave an `ssh` connected after Meridian exits; a user who wants it sets it in `~/.ssh/config`, and Meridian's calls use it.
 
-The other side runs `meridian machine run`, with the request on stdin and nothing the user typed on the remote command line, so no remote shell parses it. It reads the default `~/.meridian`, because a command run over SSH doesn't read a `MERIDIAN_HOME` set in a shell profile.
+The other side runs `meridian machine run`, with the request on stdin and nothing the user typed on the remote command line, so no remote shell parses it. That is also why a call isn't a plain `ssh host meridian …`: that would put typed words on a remote command line, and it can't tell a command that was never sent, which is safe to run again, from one that may have run. `machine run` reads the default `~/.meridian`, because a command run over SSH doesn't read a `MERIDIAN_HOME` set in a shell profile.
 
-## Reading, messaging and taking from the inbox cross
+## Any command crosses
 
-The commands that may run on another machine are one list on the command catalog, read by the calling side and again by `machine run` on arrival. `message` delivers, which is what the list is for, and the rest read, with one exception: `inbox take`, `release` and `offer` change the other machine's inbox, because messages filed on the bot's machine have to be taken from sessions elsewhere ([machine inbox](inbox.md#taking-across-machines)). Starting, continuing or cancelling a session on another machine isn't offered: profile, model, sandbox and workspace would all come from the other machine, and the result would have to come back. Printing a machine's name is `machine name`, which may cross; renaming it writes, so it is a separate command, `machine rename`, which may not, because the list holds whole commands and has no rules per argument.
+The owner asked for one rule with no restrictions: with `--machine` naming another machine, run the command there; otherwise run it here. A list of the commands that may cross, each forwarding from inside its own handler, was tried first and dropped: every new command needed a decision about the list, each forwarding call site carried its own copy of several duties (finding the machine, checking the caller's role, reading stdin, a time limit, what a lost answer means), and starting, continuing or cancelling an agent on another machine still meant logging in there.
 
-The owner let sandboxed sessions use the crossing commands. A sandboxed session's `meridian spawn` and `meridian message` already run outside its sandbox and can read or message any session on its own machine; reaching another machine with the user's SSH keys adds no new kind of reach, and refusing it would be a check Meridian had to enforce itself.
+The reasons the list had are each covered by a general rule instead:
 
-A command run over SSH starts in the user's home directory, and that directory's project is never the one the caller meant. So a remote command has no current project unless the request names one with `-C`: a [machine-wide ID](launch/session-references.md#ids-are-machine-wide) resolves by its claim, while an old per-project ID or a selector such as `@latest` fails instead of finding a different session in the wrong project. A project is shown beside an ID in listings and message headers, never typed as part of a reference: a project has no name of its own, only a path that differs from machine to machine.
+- **The result has to come back.** `spawn wait`, `spawn show` and `spawn report show --machine M` bring it back, and a forwarded `--bg` spawn prints the `spawn wait` that waits for it, because nothing tells the caller when it finishes.
+- **A command run over SSH has no project.** It runs in the project its IDs name, or is refused ([below](#a-command-there-has-no-project-unless-something-names-one)).
+- **A session's reach must not grow by going through another machine.** Its limits go with the command ([below](#the-caller-is-as-bound-there-as-here)).
+- **Some commands need a terminal.** What needs a terminal or a stream that lives as long as the command is refused before connecting: a primary launch, `session browse`, `serve`, `sync run`, `telemetry tail`, and a spawn without `--bg`, whose supervisor would die with the connection.
 
-An `@` address doesn't cross. A command arriving from another machine carries no session variables, which meridian-comms reads as a person at a terminal who may post, so a child that may not post could post by going through another machine ([messaging](spawns/messaging.md#people-go-to-a-program-the-user-names)).
+The decision is made once, in `main`, after parsing and before anything is prepared. Forwarding from inside a handler ran after bootstrap, autosync and repairs had already run on the calling machine, for a command that ran elsewhere.
+
+Every option crosses as typed and means what it means there: `-C`, `--prompt-file`, `-f` and `--config` are paths on that machine. The caller can already run anything on it through SSH with the same keys, so refusing an option such as `--yes` or `--harness` protected nothing; what bounds a session is its limits.
+
+### Only a target reference moves the command
+
+A reference says where the command runs only when the command acts on that session: `spawn show`'s IDs, `session log`'s reference, `message`'s address, `--continue` and `--fork`. Those are marked `Target` on the parameter. A reference the command resolves while running here stays plain. `spawn --from M/p1` takes context from a session there and must not move the spawn. `inbox offer`'s session is plain because the offer runs on the machine that holds the message and tells a session elsewhere with an ordinary cross-machine message ([offer](inbox.md#an-offer-grants-nothing-and-runs-where-the-message-is)). The marker sits where the parameter is declared, so a new command decides it once, where it names its arguments.
+
+### What each command declares, and why not its startup class
+
+Three facts about a command shape a forwarded call, and each is declared by hand on its catalog descriptor: `effect` (whether a lost answer reads `unreachable`, safe to repeat, or `maybe_delivered`, which may have acted), `live` (whether it needs a terminal there), and `needs_project`. The startup class looked like it already said these things, but it says what startup prepares, not what the command does. Read off it, `message` and `spawn wait` were filed as reads although `message` delivers and `spawn wait` consumes a report, so a lost answer would have read "safe to repeat" for a message that may have gone out; and `work list` was filed as needing no project although it lists one project's work.
+
+### A command there has no project unless something names one
+
+A command run over SSH starts in the user's home directory, and that directory's project is never the one the caller meant. Run there as typed, a write would create state for that home directory. So a command that takes a spawn or chat ID runs in the project the ID's [claim](launch/session-references.md#ids-are-machine-wide) names, with no `-C`: `spawn cancel M/p1`, `message M/c2041` and `spawn --continue M/p1` find their project the way `--continue` already found it locally, by re-running under `-C <that project>`. A command that needs a project and names none (`spawn`, `work start`, `init`) is refused with "add `-C`". An ID issued before claims, or a selector such as `@latest`, fails instead of finding a different session in the wrong project.
+
+The refusal and the re-entry run in `main` on the machine called, before bootstrap. A guard in the shared project resolution can't do it: a read finds a claimed ID's project precisely because it sees "no project", and a write has already created state in the home directory before any reference is resolved.
+
+A project is shown beside an ID in listings and message headers, never typed as part of a reference: a project has no name of its own, only a path that differs from machine to machine.
+
+### The caller is as bound there as here
+
+A sandboxed or nested session's `meridian spawn` and `meridian message` already run outside its sandbox on its own machine, bounded by its spawn depth and its caller boundary (spawn capability, sandbox and network floor). The command it sends carries the same limits, so doing the same on another machine with the user's SSH keys adds no new kind of reach, and Meridian needs no separate rule for sandboxed callers.
+
+- **The limits are the variables `env_registry` marks `caller_limit`.** `machine run` installs whatever the mark lists, so adding a limit is one registry entry, and there is no second list to fall out of step. A limit it can't read refuses the request: dropped, it would leave the command less bound than its caller.
+- **Depth continues from the caller's, and the lower `max_depth` of the two machines binds,** so a child can't reach deeper by calling a machine configured more loosely.
+- **The session's kind comes from its spawn record on the calling side, not its environment,** as it does locally: a child can't claim to be a primary across machines any more than here. The inbox decides on the far side who may take from that kind, so a child can't `inbox take` on another machine.
+- **The caller boundary gets the far machine's own PID namespace.** The caller's means nothing there, and with none, the check for "inside the launcher's sandbox" answers "can't tell", which would add the sandbox sentence to every message and inbox error there.
+- **An `@` address is refused on the machine called.** A command arriving from another machine carries no session variables, and the people program reads that as a person at a terminal who may post, so a child that may not post could post by going through another machine ([messaging](spawns/messaging.md#people-go-to-a-program-the-user-names)).
+
+These limits travel as request version 2. An older machine refuses a version 2 request before anything runs, reads included, with "update Meridian on M", instead of ignoring fields it doesn't know and running the command unbounded. A new machine still accepts version 1, under the old trust, for one minor release, so upgrading machines one at a time works.
+
+## What SSH gives a command
+
+SSH gives a command the system `PATH`. Harness installers add their directories to `PATH` in shell startup files, often below the line that returns early for a non-interactive shell, so a command sent over SSH didn't find the harness a person at a terminal there would. So when a person types `meridian` at a terminal (human output, stdin and stdout both terminals, no session variables, not inside a project's virtual environment), Meridian records that `PATH`, and a command sent from another machine runs with it. Only a person's command records. Recording every run let an agent's `PATH`, or a worktree's `uv run`, decide where a later forwarded command found its harness. With no record, a launch that finds no harness says to type `meridian` once in a terminal there; `machine status` lists which harnesses each machine's `PATH` has.
+
+Probed on the owner's machines:
+
+- On the Linux desktop (homebox) and the Mac mini (minibox), SSH's `PATH` lacks `~/.local/bin`, so no harness was found until a typed `meridian` recorded the terminal's `PATH`. On the Raspberry Pi, SSH's default `PATH` already found `opencode`.
+- On macOS over SSH the login keychain is locked (`security show-keychain-info` says "User interaction is not allowed"), but `claude` reports `loggedIn: true` and got an account answer, and `codex` ran a spawn to success. A full Claude turn there wasn't seen, because the account was at its weekly limit.
 
 ## A machine's ID and its name
 
