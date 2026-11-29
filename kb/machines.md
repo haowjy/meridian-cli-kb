@@ -35,11 +35,11 @@ Three facts about a command shape a forwarded call, and each is declared by hand
 
 ### A command there has no project unless something names one
 
-A command run over SSH starts in the user's home directory, and that directory's project is never the one the caller meant. Run there as typed, a write would create state for that home directory. So a command that takes a spawn or chat ID runs in the project the ID's [claim](launch/session-references.md#ids-are-machine-wide) names, with no `-C`: `spawn cancel M/p1`, `message M/c2041` and `spawn --continue M/p1` find their project the way `--continue` already found it locally, by re-running under `-C <that project>`. A command that needs a project and names none (`spawn`, `work start`, `init`) is refused with "add `-C`". An ID issued before claims, or a selector such as `@latest`, fails instead of finding a different session in the wrong project.
+A command run over SSH starts in the user's home directory, and that directory's project is never the one the caller meant. Run there as typed, a write would create state for that home directory. So a command that takes a spawn or chat ID runs in the project the ID's [claim](launch/session-references.md#ids-are-machine-wide) names, with no `-C`: `spawn cancel M/p1`, `message M/c2041` and `spawn --continue M/p1` find their project the way `--continue` already found it locally, by re-running under `-C <that project>`. A command that needs a project and names none (`spawn`, `work start`, `init`) is refused with "add `-C <a path on that machine>` or `--project <id>`". An ID issued before claims, or a selector such as `@latest`, fails instead of finding a different session in the wrong project.
 
 The refusal and the re-entry run in `main` on the machine called, before bootstrap. A guard where every command resolves its project (`lib/ops/runtime.py`) can't do it: a read resolves a claimed ID by its claim only when no project is current, so refusing "no project" there would refuse exactly the reads that work, and a write has already created state in the home directory before any reference is resolved.
 
-A project is shown beside an ID in listings and message headers, never typed as part of a reference: a project has no name of its own, only a path that differs from machine to machine.
+A project is shown beside an ID in listings and message headers, never typed as part of a reference ([why](launch/session-references.md#ids-are-machine-wide)). To name a project there, `--project <id>` is carried as typed and the machine called finds its own folder for that ID, since paths differ from machine to machine ([choosing by ID](state/project-identity.md#choosing-a-project-by-its-id)).
 
 ### The caller is as bound there as here
 
