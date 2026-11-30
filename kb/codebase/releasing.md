@@ -6,6 +6,12 @@ The release steps and compatibility policy are in meridian-cli `docs/releasing.m
 
 The release job writes `CHANGELOG.md` from merged PR bodies. Branches editing a shared Unreleased section conflicted, and a rebase could put notes under a version that had already shipped. A malformed merged PR body stops the release before it writes; fix the body and rerun. Edit a PR body only from a fetched copy you checked isn't empty: `gh pr edit --body-file` on a file that a failed `gh pr view` left empty wipes the body, and with it the release notes.
 
+When `main` moves during a release, the job rebuilds the release from the whole new range instead of rebasing its commit. A rebased release commit once shipped a merged PR's code without its notes, twice, and a bump read from the triggering PR alone lost another PR's `release:minor` when its own run was cancelled. Notes, labels and version therefore come from one collection of every PR in the range, redone on each retry.
+
+## After a release
+
+The tag is pushed before `release.yml` publishes to PyPI, so `uv tool upgrade meridian-cli` right after the tag can report nothing to upgrade. Wait for the PyPI upload, then upgrade with `UV_NO_CACHE=1`, since uv's cached index can still hide the new version; retry if it still says nothing to upgrade. Upgrade every saved machine, but not while a probe there is running: spawned children run the installed `meridian`, so an upgrade mid-probe changes what it measures.
+
 ## Guarding against duplicate releases
 
 Merges can land while a release runs, so serializing releases alone doesn't prevent duplicates. A queued release skips when an earlier one already contains its triggering merge and covers its release kind; a stable release covers an RC request, not the reverse. Checks are advisory, and the release job validates collected notes before writing; this guard was chosen over a merge queue. A missing or unrecognized `release:*` label releases an RC, so a forgotten label never publishes stable.

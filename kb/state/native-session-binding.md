@@ -32,7 +32,7 @@ A `pN` continuation or fork resolves the selected chat's current generation exac
 
 ## Paths move only through `relocate`
 
-`session relocate` changes recorded paths without changing the harness or native ID, and updates harness-specific directory information without moving or truncating transcripts; continue never silently rebinds. It can't repair a wrong ID, and it must know both ends before suggesting a runnable command, because a worktree path can't be inferred from a project root. A Claude missing-file search is limited to the recorded ID and config root, validates headers, and refuses several distinct copies; a found file doesn't become a new identity.
+`session relocate` changes recorded paths without changing the harness or native ID, and updates harness-specific directory information without moving or truncating transcripts; continue never silently rebinds. Claude and Pi key their stores by the launch directory, so relocate links the transcript into the moved project's folder, and the harness's own resume list finds it there; moving the file would break fork headers in other chats that name its path (Pi: `src/meridian/lib/harness/.context/pi-integration.md`). It can't repair a wrong ID, and it must know both ends before suggesting a runnable command, because a worktree path can't be inferred from a project root. A Claude missing-file search is limited to the recorded ID and config root, validates headers, and refuses several distinct copies; a found file doesn't become a new identity.
 
 ## Chats from before binding
 

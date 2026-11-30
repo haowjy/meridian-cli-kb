@@ -38,4 +38,4 @@ Network host sets and the `allowed` and `disallowed` lists of `[agents.<name>.to
 
 ## Platform grants
 
-Meridian adds the control-plane grants it needs to operate. A child needs `meridian spawn done` and `spawn rearm` to signal completion, so profile rules can't deny those two; read and launch grants yield to an equal or narrower profile restriction. The sandbox side is in [sandbox projection](sandbox-projection.md).
+Meridian adds the control-plane grants it needs to operate. A child needs `meridian spawn done` and `spawn rearm` to signal completion, so profile rules can't deny those two; read and launch grants yield to an equal or narrower profile restriction. The sandbox side is in [sandboxes](sandbox-projection.md#what-leaves-a-sandbox).

@@ -12,7 +12,7 @@ There are no user-global entries: a hidden default would widen filesystem access
 
 ## Missing roots are skipped and reported
 
-A missing root is excluded from projection; there is no `enabled` field, so a committed root that exists can't be disabled. A missing committed path is often a normal partial checkout, while a missing local path is more likely a stale or mistyped override, so the two get distinct diagnostics. Excluding them also matters for Codex, whose bind mount of a missing path can fail the whole execution namespace ([sandbox projection](sandbox-projection.md)).
+A missing root is excluded from projection; there is no `enabled` field, so a committed root that exists can't be disabled. A missing committed path is often a normal partial checkout, while a missing local path is more likely a stale or mistyped override, so the two get distinct diagnostics. Excluding them also matters for Codex, whose bind mount of a missing path can fail the whole execution namespace ([sandboxes](sandbox-projection.md#purpose-scoped-paths)).
 
 ## Projection
 

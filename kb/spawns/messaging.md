@@ -26,7 +26,7 @@ A claimed chat ID reaches its session from any project, so the reply line is a b
 
 ## The command leaves the sandbox by its first words
 
-A control socket, `ssh` and the people program are all out of a harness sandbox's reach, so `meridian message` runs outside it, as `meridian spawn` does, and only for agents whose profile may spawn: no session gains or loses the ability to send ([sandbox projection](../permissions/sandbox-projection.md)). Claude and Codex match the first words of a command, so every reply line, help text and skill puts global options after the address (`meridian message cN -C <path> "…"`); written `meridian -C <path> message …`, the command stays sandboxed and can't reach the socket. A sandbox is fixed when the session starts, so a session started before the grant existed has to be restarted to send with the new command.
+A control socket, `ssh` and the people program are all out of a harness sandbox's reach, so `meridian message` runs outside it, as `meridian spawn` does ([sandboxes](../permissions/sandbox-projection.md#what-leaves-a-sandbox)). Who may send is the CLI's decision: a Meridian-launched child whose profile may not spawn is refused, and every primary may send. Claude and Codex match the first words of a command, so every reply line, help text and skill puts global options after the address (`meridian message cN -C <path> "…"`); written `meridian -C <path> message …`, the command stays sandboxed and can't reach the socket. A sandbox is fixed when the session starts, so a session started before the grant existed has to be restarted to send with the new command.
 
 ## A message to a cold session is held
 
