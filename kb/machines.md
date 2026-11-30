@@ -113,3 +113,17 @@ leave the bytes to SSH after acceptance, so a long generation needs neither a fi
 limit nor a Meridian framing protocol. A silent network drop can remain unnoticed by the
 receiver while its TCP connection stays open; the near-side error names how to list, resume
 or cancel the session without claiming it already stopped.
+
+### A project crosses by identity, not by path
+
+An unnamed project follows the caller's committed project ID to the saved machine's one
+main checkout, after any Target session's owning project. The folder path itself cannot
+cross: worktree names and branches need not match between machines. Reads use the main
+checkout, but a launch from a caller task folder outside its main checkout needs an explicit
+`--task-dir` there. This includes a task folder inherited from a session or work item;
+`--task-dir .` makes choosing the receiving main checkout deliberate.
+
+A printed launch remains the person's command, even across machines. Its script stays on
+the receiving machine with that command's PATH, and its SSH line uses the target saved on
+the caller. This lets Antigravity stay person-started without making the person reconstruct
+the launch. [Antigravity](harnesses/agy.md) explains that boundary.
