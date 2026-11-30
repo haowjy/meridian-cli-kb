@@ -14,7 +14,7 @@ Tracked launches refuse passthrough flags that would override Meridian-managed n
 
 The source chat's store and ID travel together through resume and fork, and each adapter translates that key into its harness's mechanism. Separate harness-specific source fields drifted: one fork used an ambient store, another found a same-ID decoy.
 
-Binding fills missing fields and never overwrites a different value. A first owned signal that contradicts a pre-exec assignment fails, as does a fork that reuses its source ID; later observations are diagnostic or identify a separate current chat. Legacy import and repair need exact evidence too ([below](#chats-from-before-binding)).
+Binding fills missing fields and never overwrites a different value. A first owned signal that contradicts a pre-exec assignment fails, as does a fork that reuses its source ID; later observations are diagnostic or identify a separate current chat. Repair needs exact evidence too ([below](#chats-from-before-binding)).
 
 ## Entry is fixed; exit is observed or unresolved
 
@@ -36,11 +36,9 @@ A `pN` continuation or fork resolves the selected chat's current generation exac
 
 ## Chats from before binding
 
-A once-only import binds chats written before native binding existed, and only when recorded facts and a matching native store give an unambiguous key (source checkout `src/meridian/lib/state/.context/CONTEXT.md`, one-time native identity import).
+Meridian doesn't bind a chat written before native binding existed on its own. The once-only import and the content-proof recovery of old Pi chats are gone; an untouched project imports them only when opened with 0.29 before upgrading (meridian-cli `docs/upgrading.md`). Bindings already recorded stay.
 
-- **Failures defer the import.** A transient I/O failure or damaged source defers the import instead of marking candidates absent: the once-only marker would make the error permanent. One swallowed SQLite error once made 201 of 251 sessions look absent. Older builds may record an ID after the import ran, so doctor and primary background repair revisit the marker's eligible misses with the same exact validation.
-- **Old Pi chats need content proof.** Old Pi spawns sometimes recorded no native ID. Automatic recovery needs a unique candidate in the spawn's own directory and matching retained prompt or report content. Uniqueness alone is not proof: a unique candidate with matching cwd and time once selected the wrong session, and bindings are immutable, so recovery is judged by its wrong bindings as well as its yield. A project-local spawn ID can't prove ownership of a user-global Pi directory, and primaries used a shared directory, so they are never bound automatically.
-- **Manual repair.** `session repair` is the user-verified path for ambiguous cases. It validates the chosen native source, then rechecks identity and ownership under the session lock. Its force option tolerates a cwd or time mismatch but can't override an existing binding or an ownership conflict.
+`session repair` is the user-verified path. It validates the chosen native source, then rechecks identity and ownership under the session lock. Its force option tolerates a cwd or time mismatch but can't override an existing binding or an ownership conflict. Uniqueness alone is not proof: a unique Pi candidate with matching cwd and time once selected the wrong session, and bindings are immutable, so a binding is judged by its wrong picks as well as its yield.
 
 Identity code needs integrated checks beyond component tests: decoy stores, identity-shaped prose, mismatched file contents, concurrent unrelated sessions and real host lifecycle transitions. Green suites missed these seam defects, and a fake can reproduce event order while missing the host's context invalidation.
 
