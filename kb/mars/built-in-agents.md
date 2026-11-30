@@ -16,9 +16,9 @@ What this costs:
 
 ## Why it is read in place
 
-Installing the profile into the user's Mars root with `mars provide`, as `meridian mars sync` still does for Meridian's skills, would make the agent's existence depend on a shared store that other processes rewrite. The copy could be missing because another sync held the lock, because an interrupted sync left its journal, because Mars refused the whole bundle over one bad entry, or because an older Mars ignored it. Two Meridian versions sharing one Mars root would also overwrite each other's copy. Reading the bundle directory at lookup time removes every one of those failures.
+Installing the profile into the user's Mars store with `mars provide` would make the agent's existence depend on a shared store that other processes rewrite. The copy could be missing because another sync held the lock, because an interrupted sync left its journal, because Mars refused the whole bundle over one bad entry, or because an older Mars ignored it. Two Meridian versions sharing one Mars root would also overwrite each other's copy. Reading the bundle directory at lookup time removes every one of those failures.
 
-Two other designs were passed over. Passing the profile's path to Mars on each launch (`--agent-file`) let Meridian choose the file, which is the second lookup described above. A second fallback root would have needed a `mars.toml` and a `.mars/` layout inside the wheel, and the one fallback slot already holds the user's packages.
+Two other designs were passed over. Passing the profile's path to Mars on each launch (`--agent-file`) let Meridian choose the file, which is the second lookup described above. A second package root would have needed a `mars.toml` and a `.mars/` layout inside the wheel. Meridian's own skills are read in place the same way (meridian-cli `src/meridian/lib/catalog/.context/CONTEXT.md`).
 
 ## Settings
 
@@ -29,7 +29,3 @@ One generic `[agents.<name>]` table was ruled out because an older Meridian refu
 ## Adding one
 
 A second built-in agent is one profile file in `src/meridian/mars/agents/`; that directory holds profiles only, so an `AGENTS.md` placed there would be read as an agent. Most built-in agents need no settings. One that does gets a row in `AGENT_ROUTING_SECTIONS` (meridian-cli `src/meridian/lib/config/agent_routing.py`), and its section goes in `USER_ONLY_SECTIONS`.
-
-## Not settled
-
-Mars 0.41.0 moved its user level to `~/.mars` and deprecated `--fallback-root` and `mars provide`. Meridian 0.28.1 still passes `~/.meridian/mars/` as `--fallback-root`. Moving Meridian to the new user level is in progress. Its design keeps the lookup order above, with the user level as an automatic layer that Meridian no longer passes.

@@ -25,7 +25,7 @@ The CLI and the MCP server share one extension registry and operations layer (so
 - **`meridian.toml`** is committed project configuration; its `[project].id` is a committed project's identity. A directory with neither `meridian.toml` nor `mars.toml` is an ad-hoc place, and Meridian writes nothing into it ([project identity](state/project-identity.md)).
 - **`~/.meridian/projects/<project-id>/`** holds Meridian's runtime state: spawn rows, session events, locks, caches and artifacts. Repo-local `.meridian/` holds no state. Machine-wide files sit beside it: the ID claims under `~/.meridian/machine/ids/` ([machine-wide IDs](launch/session-references.md#ids-are-machine-wide)), the [machine inbox](inbox.md) under `~/.meridian/machine/inbox/`, and `~/.meridian/machine.json` and `machines.json` ([saved machines](machines.md)).
 - **The context work root** holds work items ([work items](state/work-items.md)).
-- **`.mars/`** is Mars's compiled catalog; **`~/.meridian/mars/`** holds user-scope packages ([Mars user scope](mars/package-management.md#user-scope)). `.agents/` is not a catalog fallback.
+- **`.mars/`** is Mars's compiled catalog; **`~/.mars/`**, Mars's user level, holds the user's own packages ([Mars user scope](mars/package-management.md#user-scope)). `.agents/` is not a catalog fallback.
 - **`.claude/`, `.codex/`, `.cursor/`, `.opencode/`, `.pi/`** are Mars's projections for each harness ([targets](mars/package-management.md#targets)).
 
 ## Topics

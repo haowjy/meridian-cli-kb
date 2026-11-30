@@ -15,9 +15,9 @@ The runner holds `launch.lock` for its whole life, and only a holder publishes t
 - **Prepare before reserving.** Preparation runs before the spawn row is reserved, so setup errors create no row.
 - **A published row owns its artifacts.** Late writers and deletion coordinate on the same lock, so a writer can't recreate an artifact after its spawn was deleted.
 
-## Old rows upgrade at the read boundary
+## Rows this build can't read are quarantined, not guessed
 
-Known legacy rows upgrade when read; conflicting or unknown facts are quarantined rather than guessed. Treating an unreadable row as failed would invent an outcome, and discarding legacy rows would hide existing history. Destructive readers must keep the quarantined partition explicitly: dropping it turns uncertainty into deletion. A migration is checked against real historical rows, not only the previous writer's code, since rows can predate that writer and lack fields later treated as required. See the [legacy codec](https://github.com/haowjy/meridian-cli/blob/main/src/meridian/lib/state/spawn/legacy.py).
+Rows in a supported format are read as stored; conflicting or unknown facts, and row shapes whose upgrade code was removed, are quarantined. Listings skip a quarantined row with one line naming its remedy, and a direct read refuses it with the same line. Treating an unreadable row as failed would invent an outcome, refusing the whole store would make an untouched project unusable, and discarding the row would hide existing history. Destructive readers must keep the quarantined partition explicitly: dropping it turns uncertainty into deletion. A migration is checked against real historical rows, not only the previous writer's code, since rows can predate that writer and lack fields later treated as required. Which shapes are obsolete and their repair: the source checkout's `src/meridian/lib/state/spawn/.context/CONTEXT.md`.
 
 ## Usage across launches
 
