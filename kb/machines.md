@@ -19,7 +19,7 @@ The reasons the list had are each covered by a general rule instead:
 - **The result has to come back.** `spawn wait`, `spawn show` and `spawn report show`, each with `--machine M`, bring it back, and a forwarded `--bg` spawn prints the `spawn wait` that waits for it, because nothing tells the caller when it finishes.
 - **A command run over SSH has no project.** It runs in the project its IDs name, or is refused ([below](#a-command-there-has-no-project-unless-something-names-one)).
 - **A session's reach must not grow by going through another machine.** Its limits go with the command ([below](#the-caller-is-as-bound-there-as-here)).
-- **A stream has the command's lifetime.** Foreground spawns and long-running commands stream over SSH without an hour limit or an output cap. On a dropped connection the receiver watches stdout for hangup, not stdin EOF: a command may have finished reading input and still be working. It hangs the child's group up, waits for shutdown and cancels a foreground spawn. `--bg` is the form that survives a drop. Primary launch and `session browse` use terminal attachment when a person types them in a terminal.
+- **A stream has the command's lifetime.** Foreground spawns and long-running commands stream over SSH without an hour limit or an output cap. On a dropped connection the receiver watches stdout for hangup, not stdin EOF: a command may have finished reading input and still be working. It hangs the child's group up, waits for shutdown and cancels a foreground spawn. `--bg` is the form that survives a drop. Any command a person types with all three standard fds on a terminal and no session variables uses terminal attachment, which is what lets a primary launch and `session browse` cross.
 
 The decision is made once, in `main`, after parsing and before anything is prepared. Forwarding from inside a handler ran after bootstrap, autosync and repairs had already run on the calling machine, for a command that ran elsewhere.
 
@@ -119,8 +119,8 @@ or cancel the session without claiming it already stopped.
 An unnamed project follows the caller's committed project ID to the saved machine's one
 main checkout, after any Target session's owning project. The folder path itself cannot
 cross: worktree names and branches need not match between machines. Reads use the main
-checkout, but a launch from a caller task folder outside its main checkout needs an explicit
-`--task-dir` there. This includes a task folder inherited from a session or work item;
+checkout, but a launch whose task folder is in a linked worktree needs an explicit
+`--task-dir` there (a folder in no project, or a subfolder of a main checkout, is not refused). This includes a task folder inherited from a session or work item;
 `--task-dir .` makes choosing the receiving main checkout deliberate.
 
 A printed launch remains the person's command, even across machines. Its script stays on
