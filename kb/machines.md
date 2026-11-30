@@ -29,6 +29,21 @@ Options cross as typed unless they name the caller's words: `--prompt-file` and 
 
 A reference says where the command runs only when the command acts on that session: `spawn show`'s IDs, `session log`'s reference, `message`'s address, `--continue` and `--fork`. Those are marked `Target` on the parameter. A reference the command resolves while running here stays plain. `spawn --from M/p1` takes context from a session there and must not move the spawn. `inbox offer`'s session is plain because the offer runs on the machine that holds the message and tells a session elsewhere with an ordinary cross-machine message ([offer](inbox.md#an-offer-grants-nothing-and-runs-where-the-message-is)). The marker sits where the parameter is declared, so a new command decides it once, where it names its arguments. `Carried` marks caller-authored files, separately from `Stdin`, whose `-` reads here. One forwarding module reads all markers; the command-tree lint checks that markers are textual and catalog descriptors cover the registered tree in both directions. Carried texts travel through an unnamed descriptor, not a named staging folder or an environment variable (one variable has a much smaller limit than the request). Re-entry retains it; harnesses and background workers do not.
 
+### A person's terminal crosses, not the harness
+
+A person typing with all three standard fds on a terminal and no session variables gets a
+terminal on the saved machine. Primary harnesses and session browse run entirely there;
+only the screen, keys and window size cross. This keeps harness sign-in, native sessions
+and Codex/OpenCode loopback backends together on that machine. A pipeline or a Stdin
+parameter `-` uses streams instead: text input must not also be the command's keyboard.
+
+The PTY launcher holds early keys through the handshake and restores the local terminal
+when SSH is reaped. On the receiving side, the command owns the foreground process group,
+so Ctrl-C reaches it rather than machine run. Closing the connection sends SIGHUP to the
+command's group; its unreaped leader keeps the group ID safe until escalation. Only TERM
+and COLORTERM cross, with a checked character set and a terminfo fallback; the recorded
+PATH stays in use because a login shell may not find OpenCode.
+
 ### Reading another session's context
 
 A plain session reference is read on the machine in front of its ID, even when the command itself runs elsewhere. The same context reader resolves a local ID with `locate()` or asks the named machine for that same context; it returns the session's machine, kind, project and work-item facts without exposing its transcript. This keeps commands such as `spawn --from` and `inbox offer` from maintaining separate local and remote lookup paths. A bare ID always means the command's machine; it is never searched across peers, since machine-local counters can collide. A request sent from another machine may make this one read to a third machine, but cannot forward an action or make a further hop.
