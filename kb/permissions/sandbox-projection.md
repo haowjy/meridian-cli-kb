@@ -28,7 +28,7 @@ Some Meridian commands can't work inside a harness sandbox. A detached `meridian
 
 - **Codex** matches whole argv tokens from the start of the command, so `meridian work startx` doesn't match `meridian work start`.
 - **Claude** excludes a command only when the whole Bash call is that one simple command: `cd … &&`, a pipe, `$()` or a `VAR=1` prefix keeps the whole call inside. Each exclusion ends in ` *` with a space, for the same token boundary. A spawn that stayed inside compares its sandbox identity with its launcher's (the PID namespace on Linux, Seatbelt on macOS) and refuses before creating state.
-- **`agy`**: the MCP server runs outside `agy`'s sandbox, so its tool is the escape. It resolves the arguments with the CLI's own dispatch grammar and runs only the escaping commands, catalog commands marked `effect="none"` and help; everything else is refused before a subprocess starts. Prefix classification was ruled out: an unknown subcommand would inherit a read-only parent's permission. Some of those reads take a path (`qi graph --path`, `session log`, `--global`), and they stay: Codex's `read-only` sandbox and Claude's already let a session read the whole disk, so `agy` gains no reach the others lack.
+- **`agy`**: the MCP server runs outside `agy`'s sandbox, so its tool is the escape. It resolves the arguments with the CLI's own dispatch grammar and runs only the escaping commands, catalog commands marked `effect="none"` and help; everything else is refused before a subprocess starts. Prefix classification was ruled out: an unknown subcommand would inherit a read-only parent's permission. Some of those reads take a path (`qi graph --path`, `session log`, `--global`), and the tool still runs them: Codex's `read-only` sandbox and Claude's already let a session read the whole disk, so `agy` gains no reach the others lack.
 - **OpenCode and Pi** have no sandbox to leave.
 
 ### The grants live in the user's harness settings
@@ -44,7 +44,7 @@ Every launch adds Meridian's grants to the harness's user-wide settings when the
 
 ## The boundary is the list; the rest are guardrails
 
-An unsandboxed session can already read and write `~/.meridian`. A sandboxed one reaches anything outside its sandbox only through the commands above. So the boundary is what that list lets out, and a change that widens it widens what every sandboxed session of the user can do.
+An unsandboxed session can already read and write `~/.meridian`. A sandboxed one reaches past its sandbox only through what Meridian lets out: the escaping list, plus the reads, help and `work path` that Claude's retry and `agy`'s tool also run outside, and `agy`'s read-only watch subtree. The list is the part that writes and launches, so it is the boundary that matters, and a change that widens it widens what every sandboxed session of the user can do.
 
 Checks that read the caller's environment are guardrails: a process running as the same user can unset the variables first (`env -u`). They make a confused or careless session fail loudly instead of silently shedding its limits, and nothing should rely on them as confinement ([#747](https://github.com/haowjy/meridian-cli/issues/747)).
 
@@ -52,11 +52,11 @@ Checks that read the caller's environment are guardrails: a process running as t
 - **Spawn capability gates the commands that need it, from the record.** Because the user-wide grants let every session's `meridian spawn` out, the CLI refuses a Meridian-launched session whose record says it may not spawn: `spawn`, `spawn cancel`, `work path`, and for a non-primary also `message` and `inbox`. `spawn collect` and `ack` stay exempt: they touch only the caller's own children, and Claude's spawn-watch hook runs `collect` on every idle. A primary started with no profile counts as able to spawn, since it is the person's own session.
 - **A session Meridian didn't start has no record and isn't checked.** A plain sandboxed `codex` or `claude` can start a full-access agent through `meridian spawn`. The owner chose user-wide grants knowing this.
 - **An unset Codex sandbox has a floor.** Codex then picks `workspace-write` or `read-only` from its own config and the project's trust, which Meridian doesn't read; a spawn records the narrowest (`read-only`, offline), so it can't start a full-access child. Details: the projections `.context/CONTEXT.md`, "Codex".
-- **`machine run` refuses inside a Meridian session.** A real call arrives over SSH with no session variables, so a request run where they are set is a local process's word, and it could claim any caller, depth or floor. One refusal covers every field; merging each limit with the environment's left identity forgeable.
+- **`machine run` refuses inside a Meridian session.** A real call arrives over SSH with no session variables, so a request run where they are set is a local process's word, and it could claim any caller, depth or floor. One refusal covers every field, where checking each limit against the environment would still have let the request claim another session's identity.
 
 The guardrail compares only policy projected from Meridian-owned inputs. User harness configuration can widen real enforcement, and known widening settings are warned about without entering the comparison. Modelling user configuration exactly would track changing harness internals and fail open on any missed layer; treating every detected widening as allow-all could turn an offline caller's floor into an online one. Enforcing the caller's `subagents:` list alone wouldn't prevent escalation, because a permitted child can itself have a weaker sandbox; membership enforcement is separate ([#742](https://github.com/haowjy/meridian-cli/issues/742)).
 
-> [!FLAG] **Needs human review**: the guardrail and its network inputs are provisional; whether a sandboxed spawner may launch a less-confined child is undecided. Flagged 2026-11-07.
+> [!FLAG] **Needs human review**: the code refuses a less-confined child, as above, but whether a sandboxed spawner should be allowed one, and which network inputs the comparison takes, has not been decided. Flagged 2026-11-07; restated 2026-11-29.
 
 ## Repository content chooses nothing that runs outside
 
@@ -64,7 +64,7 @@ An escaped command reads configuration, and a sandboxed session can write any fi
 
 ## How much a hole matters now
 
-For now the owner wants sandbox holes filed, not fixed: a hole found goes into an issue and doesn't block work or start its own change. Fix one at once only when it breaks normal use, such as lost data or wrong output. Open ones: [#1168](https://github.com/haowjy/meridian-cli/issues/1168) (work store path), [#1146](https://github.com/haowjy/meridian-cli/issues/1146) (`agy`'s watch subtree lists conversation IDs and its locks can be held by another session), [#747](https://github.com/haowjy/meridian-cli/issues/747) (an escaped command can write any of Meridian's runtime state), and the unchecked plain sessions above.
+For now the owner wants sandbox holes filed, not fixed, because each known hole takes a session deliberately working around Meridian, and none breaks normal use: a hole found goes into an issue and doesn't block work or start its own change. Fix one at once only when it breaks normal use, such as lost data or wrong output. Open ones: [#1168](https://github.com/haowjy/meridian-cli/issues/1168) (work store path), [#1146](https://github.com/haowjy/meridian-cli/issues/1146) (`agy`'s watch subtree lists conversation IDs and its locks can be held by another session), [#747](https://github.com/haowjy/meridian-cli/issues/747) (an escaped command can write any of Meridian's runtime state), and the unchecked plain sessions above.
 
 ## Network policy
 

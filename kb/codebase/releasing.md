@@ -6,7 +6,7 @@ The release steps and compatibility policy are in meridian-cli `docs/releasing.m
 
 The release job writes `CHANGELOG.md` from merged PR bodies. Branches editing a shared Unreleased section conflicted, and a rebase could put notes under a version that had already shipped. A malformed merged PR body stops the release before it writes; fix the body and rerun. Edit a PR body only from a fetched copy you checked isn't empty: `gh pr edit --body-file` on a file that a failed `gh pr view` left empty wipes the body, and with it the release notes.
 
-When `main` moves during a release, the job rebuilds the release from the whole new range instead of rebasing its commit. A rebased release commit once shipped a merged PR's code without its notes, twice, and a bump read from the triggering PR alone lost another PR's `release:minor` when its own run was cancelled. Notes, labels and version therefore come from one collection of every PR in the range, redone on each retry.
+When `main` moves while the release job runs, the job rebuilds the release from every PR merged since the last release commit instead of rebasing its release commit onto the new tip. Rebasing shipped a merged PR's code without its notes in two releases, and a bump read from the triggering PR alone lost another PR's `release:minor` when that PR's queued release run was cancelled. Notes, labels and version therefore come from one collection of every PR in the range, redone on each retry.
 
 ## After a release
 
