@@ -1,6 +1,6 @@
 # Saved machines
 
-Any command runs on a saved machine as if typed there: `meridian <command> --machine <name>`, or a reference `<name>/<id>` that says where the command runs, such as `meridian spawn cancel minibox/p12` or `meridian message minibox/c2041 "…"`. Its output streams back as it arrives; the exit status comes back too (255 becomes 254 so SSH failures stay distinct). The command surface is in meridian-cli `docs/commands.md` ("Machines"); the call, its failure split, the caller's limits and the recorded `PATH` are in the source checkout's `src/meridian/lib/machines/AGENTS.md`; where `main` decides to forward, and the `Target`, `effect`, `converses`, `live` and `needs_project` markers, are in `src/meridian/cli/AGENTS.md`; the identity file, the saved list and their locks are in `src/meridian/lib/state/.context/CONTEXT.md`. This page holds the reasons that span them.
+Any command runs on a saved machine as if typed there: `meridian <command> --machine <name>`, or a reference `<name>/<id>` that says where the command runs, such as `meridian spawn cancel minibox/p12` or `meridian message minibox/c2041 "…"`. Its output streams back as it arrives; the exit status comes back too (255 becomes 254 so SSH failures stay distinct). The command surface is in meridian-cli `docs/commands.md` ("Machines"); the call, its failure split, the caller's limits and the recorded `PATH` are in the source checkout's `src/meridian/lib/machines/AGENTS.md`; where `main` decides to forward and what commands declare are in `src/meridian/cli/AGENTS.md`; the identity file, the saved list and their locks are in `src/meridian/lib/state/.context/CONTEXT.md`. This page holds the reasons that span them.
 
 ## Plain SSH, peer to peer
 
@@ -37,9 +37,12 @@ A plain session reference is read on the machine in front of its ID, even when t
 
 An inherited work item crosses machines only when its identity is proved, not because a slug happens to match. The source provides its project, work-root path, slug and a git commit. The joining machine attaches only if that project's work root is the same clone and contains the commit; it syncs once and checks again if needed. Otherwise the launch proceeds without an inherited item and explains why. A typed `--work` remains an explicit choice of the destination machine's copy. See [work items](state/work-items.md#joining-a-work-item-across-machines).
 
-### What each command declares, and why not its startup class
+### Startup preparation is not the command's effect
 
-A command declares what startup cannot infer: `effect` (a lost answer is `unreachable` for a pure read, otherwise `maybe_delivered`), `converses` (stdio input after the handshake), `live` (forms still needing terminal attachment), and `needs_project`. The descriptor's startup class (`_read_*`, `WRITE_RUNTIME` and the rest in `cli/startup/catalog.py`) looks like it already says these things, but it says what startup prepares, not what the command does. Read off it, `message` and `spawn wait` are filed as reads although `message` delivers and `spawn wait` consumes the spawn's report unless given `--observe`, so a lost answer would have read "safe to repeat" for a message that may have gone out; and `work list` is filed as needing no project although it lists one project's work.
+Startup requirements do not say whether a command changes state: `message` delivers and
+`spawn wait` consumes a report unless given `--no-observe`. Delivery uncertainty follows
+what the command does, not what startup prepares. A read-only startup path cannot make a
+lost message safe to repeat.
 
 ### A command there has no project unless something names one
 
