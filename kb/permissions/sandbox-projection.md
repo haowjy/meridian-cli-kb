@@ -64,7 +64,7 @@ An escaped command reads configuration, and a sandboxed session can write any fi
 
 ## How much a hole matters now
 
-For now the owner wants sandbox holes filed, not fixed, because each known hole takes a session deliberately working around Meridian, and none breaks normal use: a hole found goes into an issue and doesn't block work or start its own change. Fix one at once only when it breaks normal use, such as lost data or wrong output. Open ones: [#1168](https://github.com/haowjy/meridian-cli/issues/1168) (work store path), [#1146](https://github.com/haowjy/meridian-cli/issues/1146) (`agy`'s watch subtree lists conversation IDs and its locks can be held by another session), [#747](https://github.com/haowjy/meridian-cli/issues/747) (an escaped command can write any of Meridian's runtime state), and the unchecked plain sessions above.
+For now the owner wants sandbox holes filed, not fixed (2026-11-29: "don't overindex on the sandbox stuff... it's fine if there are holes right now"; "we can think more deeply about the proper model in the rust rewrite"). The model is to be redesigned in the Rust rewrite, so patching it here buys little. A hole found goes into an issue and doesn't block work or start its own change. Fix one at once only when it breaks normal use, such as lost data or wrong output. Open ones: [#1168](https://github.com/haowjy/meridian-cli/issues/1168) (work store path), [#1146](https://github.com/haowjy/meridian-cli/issues/1146) (`agy`'s watch subtree lists conversation IDs and its locks can be held by another session), [#747](https://github.com/haowjy/meridian-cli/issues/747) (an escaped command can write any of Meridian's runtime state), and the unchecked plain sessions above.
 
 ## Network policy
 
