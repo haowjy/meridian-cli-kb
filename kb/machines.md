@@ -1,6 +1,6 @@
 # Saved machines
 
-Any command runs on a saved machine as if typed there: `meridian <command> --machine <name>`, or a reference `<name>/<id>` that says where the command runs, such as `meridian spawn cancel minibox/p12` or `meridian message minibox/c2041 "…"`. What it printed there and its exit status come back unchanged. The command surface is in meridian-cli `docs/commands.md` ("Machines"); the call, its failure split, the caller's limits and the recorded `PATH` are in the source checkout's `src/meridian/lib/machines/AGENTS.md`; where `main` decides to forward, and the `Target`, `effect`, `live` and `needs_project` markers, are in `src/meridian/cli/AGENTS.md`; the identity file, the saved list and their locks are in `src/meridian/lib/state/.context/CONTEXT.md`. This page holds the reasons that span them.
+Any command runs on a saved machine as if typed there: `meridian <command> --machine <name>`, or a reference `<name>/<id>` that says where the command runs, such as `meridian spawn cancel minibox/p12` or `meridian message minibox/c2041 "…"`. Its output streams back as it arrives; the exit status comes back too (255 becomes 254 so SSH failures stay distinct). The command surface is in meridian-cli `docs/commands.md` ("Machines"); the call, its failure split, the caller's limits and the recorded `PATH` are in the source checkout's `src/meridian/lib/machines/AGENTS.md`; where `main` decides to forward, and the `Target`, `effect`, `converses`, `live` and `needs_project` markers, are in `src/meridian/cli/AGENTS.md`; the identity file, the saved list and their locks are in `src/meridian/lib/state/.context/CONTEXT.md`. This page holds the reasons that span them.
 
 ## Plain SSH, peer to peer
 
@@ -8,7 +8,7 @@ The owner chose plain SSH between peers: no Meridian daemon listens for other ma
 
 Each call is a new connection. Measured from a Linux desktop to a Mac mini on the same tailnet, a new connection took 0.22 s and a read about 0.63 s, small against meridian-comms' 30 s poll, so nothing reuses connections. SSH's own reuse (`ControlMaster`) would leave an `ssh` connected after Meridian exits; a user who wants it sets it in `~/.ssh/config`, and Meridian's calls use it.
 
-The other side runs `meridian machine run`, with the request on stdin and nothing the user typed on the remote command line, so no remote shell parses it. That is also why a call isn't a plain `ssh host meridian …`: that would put typed words on a remote command line, and the caller couldn't tell a command that was never sent, which is safe to run again, from one that may have run. `machine run` prints a ready line before it reads the request, so a failure before that line means nothing was sent. `machine run` reads the default `~/.meridian`, because a command run over SSH doesn't read a `MERIDIAN_HOME` set in a shell profile.
+The other side runs `meridian machine run`, with the request on stdin and nothing the user typed on the remote command line, so no remote shell parses it. That is also why a call isn't a plain `ssh host meridian …`: that would put typed words on a remote command line, and the caller couldn't tell a command that was never sent, which is safe to run again, from one that may have run. `machine run` prints a ready line before it reads the request, and an acceptance or refusal after checking it. No written request bytes, or an explicit refusal, means nothing ran; a lost acceptance can leave a command running. `machine run` reads the default `~/.meridian`, because a command run over SSH doesn't read a `MERIDIAN_HOME` set in a shell profile.
 
 ## Any command crosses
 
@@ -19,7 +19,7 @@ The reasons the list had are each covered by a general rule instead:
 - **The result has to come back.** `spawn wait`, `spawn show` and `spawn report show`, each with `--machine M`, bring it back, and a forwarded `--bg` spawn prints the `spawn wait` that waits for it, because nothing tells the caller when it finishes.
 - **A command run over SSH has no project.** It runs in the project its IDs name, or is refused ([below](#a-command-there-has-no-project-unless-something-names-one)).
 - **A session's reach must not grow by going through another machine.** Its limits go with the command ([below](#the-caller-is-as-bound-there-as-here)).
-- **Some commands need a terminal.** What needs a terminal or a stream that lives as long as the command is refused before connecting: a primary launch, `session browse`, `serve`, `sync run`, `telemetry tail`, and a spawn without `--bg`, whose supervisor would die with the connection.
+- **A stream has the command's lifetime.** Foreground spawns and long-running commands stream over SSH without an hour limit or an output cap. On a dropped connection the receiver watches stdout for hangup, not stdin EOF: a command may have finished reading input and still be working. It hangs the child's group up, waits for shutdown and cancels a foreground spawn. `--bg` is the form that survives a drop. Primary launch and `session browse` still need terminal attachment.
 
 The decision is made once, in `main`, after parsing and before anything is prepared. Forwarding from inside a handler ran after bootstrap, autosync and repairs had already run on the calling machine, for a command that ran elsewhere.
 
@@ -29,9 +29,17 @@ Every option crosses as typed and means what it means there: `-C`, `--prompt-fil
 
 A reference says where the command runs only when the command acts on that session: `spawn show`'s IDs, `session log`'s reference, `message`'s address, `--continue` and `--fork`. Those are marked `Target` on the parameter. A reference the command resolves while running here stays plain. `spawn --from M/p1` takes context from a session there and must not move the spawn. `inbox offer`'s session is plain because the offer runs on the machine that holds the message and tells a session elsewhere with an ordinary cross-machine message ([offer](inbox.md#an-offer-grants-nothing-and-runs-where-the-message-is)). The marker sits where the parameter is declared, so a new command decides it once, where it names its arguments.
 
+### Reading another session's context
+
+A plain session reference is read on the machine in front of its ID, even when the command itself runs elsewhere. The same context reader resolves a local ID with `locate()` or asks the named machine for that same context; it returns the session's machine, kind, project and work-item facts without exposing its transcript. This keeps commands such as `spawn --from` and `inbox offer` from maintaining separate local and remote lookup paths. A bare ID always means the command's machine; it is never searched across peers, since machine-local counters can collide. A request sent from another machine may make this one read to a third machine, but cannot forward an action or make a further hop.
+
+### Joining an inherited work item
+
+An inherited work item crosses machines only when its identity is proved, not because a slug happens to match. The source provides its project, work-root path, slug and a git commit. The joining machine attaches only if that project's work root is the same clone and contains the commit; it syncs once and checks again if needed. Otherwise the launch proceeds without an inherited item and explains why. A typed `--work` remains an explicit choice of the destination machine's copy. See [work items](state/work-items.md#joining-a-work-item-across-machines).
+
 ### What each command declares, and why not its startup class
 
-Three facts about a command shape a forwarded call, and each is declared by hand on its catalog descriptor: `effect` (whether a lost answer reads `unreachable`, safe to repeat, or `maybe_delivered`, which may have acted), `live` (whether it needs a terminal there), and `needs_project`. The descriptor's startup class (`_read_*`, `WRITE_RUNTIME` and the rest in `cli/startup/catalog.py`) looks like it already says these things, but it says what startup prepares, not what the command does. Read off it, `message` and `spawn wait` are filed as reads although `message` delivers and `spawn wait` consumes the spawn's report unless given `--observe`, so a lost answer would have read "safe to repeat" for a message that may have gone out; and `work list` is filed as needing no project although it lists one project's work.
+A command declares what startup cannot infer: `effect` (a lost answer is `unreachable` for a pure read, otherwise `maybe_delivered`), `converses` (stdio input after the handshake), `live` (forms still needing terminal attachment), and `needs_project`. The descriptor's startup class (`_read_*`, `WRITE_RUNTIME` and the rest in `cli/startup/catalog.py`) looks like it already says these things, but it says what startup prepares, not what the command does. Read off it, `message` and `spawn wait` are filed as reads although `message` delivers and `spawn wait` consumes the spawn's report unless given `--observe`, so a lost answer would have read "safe to repeat" for a message that may have gone out; and `work list` is filed as needing no project although it lists one project's work.
 
 ### A command there has no project unless something names one
 
@@ -69,3 +77,17 @@ Every comparison between machines compares a 12-hex-character ID, written once t
 Every machine saves another under that machine's own name, with no local label. A message says who sent it as `<machine>/<chat>`, and the receiver replies to that, so both sides have to agree on the name; the ID is what keeps them agreeing after a rename.
 
 The identity has its own file. In `config.toml`, which people sync between machines, it would give two machines one name. In `machines.json`, the saved list a user might copy to another machine, it would travel. Inside `~/.meridian/machine/`, beside the ID claims, it would be lost with that directory, and deleting that directory is meant to be recoverable: the claims are seeded again from the runtime roots, but a lost ID can't be. Because it sits under `get_user_home()`, a different `MERIDIAN_HOME` is a different machine.
+
+## One protocol before the streams
+
+The caller sends only request v3. Supporting an older request as a fallback would require
+every new capability to decide whether it needs v3, and terminal mode must be chosen before
+the ready line reveals the receiver's versions. A machine without v3 is refused before any
+request byte; update it before calling it. The receiver keeps the v2 path separately until
+0.31 for older callers and refuses unknown v3 fields instead of silently losing meaning.
+
+Only internal reads and messages buffer output with deadlines and caps. Forwarded commands
+leave the bytes to SSH after acceptance, so a long generation needs neither a fixed hour
+limit nor a Meridian framing protocol. A silent network drop can remain unnoticed by the
+receiver while its TCP connection stays open; the near-side error names how to list, resume
+or cancel the session without claiming it already stopped.

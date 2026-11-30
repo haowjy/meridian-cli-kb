@@ -47,6 +47,8 @@ The notice is written in one place in Meridian and carries none of the message's
 
 An offer is a guess, so it refuses what a guess shouldn't reach: a cold session, because the turn would re-read its whole context; a spawned child, because the notice says "claim it" and only a primary may take; and a session in another project, because a model's guess shouldn't carry a message past the scope the owner set. The notice is sent before the offer is recorded: recording first left "offered to" on file for a session that was never told when the send failed.
 
+The offer resolves its target through the same session-context reader used by `spawn --from`. That reader supplies the target's kind, project and machine for the checks and notice, replacing separate local and remote session lookups. A forwarded offer cannot ask its destination to offer to a third machine: that would turn an action into a forwarded action.
+
 `offer` runs on the machine that holds the message, and the session may be on any saved machine: the notice then goes as an ordinary cross-machine `meridian message` and names the holder (`meridian inbox take m412 --machine <holder>`). `offer --machine <holder>` aimed at a session on a third machine is refused, because the holder would have to call that machine on the caller's behalf, and a saved machine never passes a request on. meridian-comms runs `offer` where the message is.
 
 ## Taking across machines

@@ -20,6 +20,10 @@ Whether a work directory is active or archived is decided by where it is, so an 
 
 Rename updates live attachments, not ended chats. A reference to a missing item resolves to no item with a warning; only an explicit work selection can create one. This avoids bulk history rewrites and resurrecting renamed or deleted work.
 
+## Joining a work item across machines
+
+An inherited item is attached on another machine only when git proves that its work root is the same clone and contains the source's commit. The source names the project, work-root path, slug and commit; the destination checks containment, syncs once if behind, then checks again. A slug match alone could silently attach an unrelated item or a stale copy. If proof fails, the launch still runs without the inherited item and reports the reason; explicitly typed `--work <slug>` continues to select the destination's copy as it is. A `--machine` launch syncs the caller's work context before sending its commit so its latest edits are included. A `--from` read does not sync the source; if its work tree is dirty or ahead, the join may succeed but the output warns that those uncommitted changes have not crossed yet. See [saved machines](../machines.md#joining-an-inherited-work-item).
+
 ## Activation means someone chose the item
 
 A user or agent choosing a work item, including a primary attaching it, activates it. Inheritance, rename maintenance and clearing do not: counting inheritance would fire `work.activated` hooks for every child spawn, and work events have no spawn-kind filter ([hooks](../hooks.md)).
