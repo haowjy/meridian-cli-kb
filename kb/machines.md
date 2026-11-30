@@ -59,7 +59,10 @@ A sandboxed or nested session's `meridian spawn` and `meridian message` already 
 - **The caller boundary gets the far machine's own PID namespace.** The caller's means nothing there, and with none, the check for "inside the launcher's sandbox" answers "can't tell", which would add the hint that the caller may be inside its sandbox to every message and inbox error there.
 - **An `@` address is refused on the machine called.** A command arriving from another machine carries no session variables, and the people program reads that as a person at a terminal who may post, so a child that may not post could post by going through another machine ([messaging](spawns/messaging.md#people-go-to-a-program-the-user-names)).
 
-These limits travel as request version 2. An older machine refuses a version 2 request before anything runs, reads included, with "update Meridian on M", instead of ignoring fields it doesn't know and running the command unbounded. A new machine still accepts version 1 for one minor release, trusting, as older builds did, that the calling side checked the caller's role before sending, so upgrading machines one at a time works. Its removal is tracked in `src/meridian/lib/machines/.context/TODO`.
+These limits travel with the typed caller in request v3. An unknown caller field or limit
+refuses the request rather than running a command with a dropped bound. The v2 receiver
+keeps older callers' meaning until 0.31; v1, which trusted a role check on the calling side,
+is no longer read.
 
 ## What SSH gives a command
 
