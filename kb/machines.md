@@ -89,7 +89,7 @@ the ready line reveals the receiver's versions. A machine without v3 is refused 
 request byte; update it before calling it. The receiver keeps the v2 path separately until
 0.31 for older callers and refuses unknown v3 fields instead of silently losing meaning.
 
-Only internal reads and messages buffer output with deadlines and caps. Forwarded commands
+Only internally issued reads and messages buffer output with deadlines and caps. Forwarded commands
 leave the bytes to SSH after acceptance, so a long generation needs neither a fixed hour
 limit nor a Meridian framing protocol. A silent network drop can remain unnoticed by the
 receiver while its TCP connection stays open; the near-side error names how to list, resume
