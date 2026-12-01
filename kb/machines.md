@@ -122,8 +122,3 @@ cross: worktree names and branches need not match between machines. Reads use th
 checkout, but a launch whose task folder is in a linked worktree needs an explicit
 `--task-dir` there (a folder in no project, or a subfolder of a main checkout, is not refused). This includes a task folder inherited from a session or work item;
 `--task-dir .` makes choosing the receiving main checkout deliberate.
-
-A printed launch remains the person's command, even across machines. Its script stays on
-the receiving machine with that command's PATH, and its SSH line uses the target saved on
-the caller. This lets Antigravity stay person-started without making the person reconstruct
-the launch. [Antigravity](harnesses/agy.md) explains that boundary.

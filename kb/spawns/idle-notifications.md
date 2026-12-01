@@ -13,7 +13,7 @@ Adapters report facts; core decides scheduling and guards. Separate policy in ea
 adapter would duplicate precedence and at-most-once handling across harnesses.
 
 Claude and Pi use bundled in-harness extensions; managed Codex and OpenCode primaries
-use launcher tasks; `agy`, which Meridian never launches, uses its plugin's MCP server. A running session keeps the extension version it loaded at startup
+use launcher tasks; an `agy` primary, whose row its plugin holds rather than a runner, uses its plugin's MCP server. A running session keeps the extension version it loaded at startup
 even after the CLI is upgraded, so an incompatible CLI contract can silently break idle
 until restart. Bundling the extension with the CLI keeps their versions coupled at
 launch.
