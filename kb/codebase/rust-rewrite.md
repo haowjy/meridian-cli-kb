@@ -13,7 +13,7 @@ The one-tool shape shipped in the Python build as the sandbox escape: a single t
 
 **What it would fix beyond the escape.**
 - Identity. Today the caller is known from `MERIDIAN_*` environment variables, which break wherever a shell doesn't inherit them: a harness Meridian didn't launch, or a sandboxed shell. `agy` tags each MCP call's `_meta` with `antigravity.google/conversation_id`, `root_conversation_id` and, for its own subagents, `parent_conversation_id`. A server could read the caller from each call's `_meta` and pass it to the command as the session's variables. Whether Claude, Codex and OpenCode put a session ID in MCP `_meta` is unchecked.
-- A per-session process. Meridian already runs one per session on some harnesses to watch it and deliver messages, such as `agy`'s plugin MCP server. In Python it costs about 90 MB; in Rust it would be small, so one MCP server per harness process, also serving the control socket, is affordable.
+- A per-session process. Meridian already runs one per session on some harnesses to watch it and deliver messages, such as the MCP server inside each `agy` process. In Python it costs about 90 MB; in Rust it would be small, so one MCP server per harness process, also serving the control socket, is affordable.
 
 **What it doesn't fix.**
 - MCP can't push text to the model, so each harness still needs a delivery route: hooks, Claude's session inbox, app-server connections, `agy`'s watcher.
