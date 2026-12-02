@@ -26,7 +26,7 @@ A claimed chat ID reaches its session from any project, so the reply line is a b
 
 ## Every session may message
 
-A control socket, `ssh` and the people program are all out of a harness sandbox's reach, so `meridian message` runs outside it through the `meridian` tool, as `meridian spawn` does ([sandboxes](../permissions/sandbox-projection.md#what-leaves-a-sandbox)). Every session may send, whatever its profile: each spawn's launch block tells it to ask its parent with `meridian message`, and refusing children that may not spawn blocked exactly that. Long text goes in with `--prompt-file`, since an agent's shell can't redirect a file into the command.
+A control socket, `ssh` and the people program are all out of a harness sandbox's reach, so `meridian message` runs outside it through the `meridian` tool, as `meridian spawn` does ([sandboxes](../permissions/sandbox-projection.md#what-leaves-a-sandbox)). Every session may send, whatever its profile: the prompt Meridian adds to every spawn tells it to ask its parent with `meridian message`, and refusing children whose profile may not spawn blocked exactly that call. Long text goes in with `--prompt-file`: the tool runs an argument list with no shell, so `< file` isn't available.
 
 ## Undelivered text is kept, not re-sent
 

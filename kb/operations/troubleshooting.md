@@ -34,7 +34,7 @@ The spawn failed before the harness started, often before a spawn directory exis
 
 ## Spawns on Pi, Codex or OpenCode fail with `/usr/bin/env: 'node'`
 
-A harness launched from a session gets that session's `PATH`, and Pi, Codex and OpenCode find `node` (and OpenCode itself) only through directories a login shell adds. So a lead in a terminal whose `PATH` lacks them fails to spawn on those three, while other harnesses may still work. A terminal manager that keeps a server, such as herdr, gives every terminal the environment its server started with, and an ordinary restart keeps that environment; the fix is restarting the server with a fresh environment from a login shell, not a change to Meridian. The same gap over SSH is handled by the recorded `PATH` ([saved machines](../machines.md#what-ssh-gives-a-command)).
+A harness launched from a session gets that session's `PATH`, and Pi, Codex and OpenCode find `node` (and OpenCode itself) only through directories a login shell adds. So a lead in a terminal whose `PATH` lacks those directories fails to spawn on those three, while other harnesses may still work. Compare `echo $PATH` in the lead's shell with a login shell's. A terminal manager that keeps a server, such as herdr, gives every terminal the environment its server started with, and an ordinary restart keeps it. The fix is a server restart with a fresh environment from a login shell, done by the person: stopping that server ends every session in it, so an agent never does. The machine note `~/.context/MACHINE/herdr.md` has the command. The same gap over SSH is handled by the recorded `PATH` ([saved machines](../machines.md#what-ssh-gives-a-command)).
 
 ## `work_task_dir_missing`
 
