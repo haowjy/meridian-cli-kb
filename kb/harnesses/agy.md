@@ -75,7 +75,7 @@ An `agy` primary gets Meridian's idle push, cache warning and state reminder, on
 
 ## Compaction: direction
 
-Not built. The owner chose to bring the state reminder's `compact-now` reply to `agy`, above the reminder itself ([state reminder](../spawns/idle-notifications.md#state-reminder)). The reminder runs; `compact-now` can't, because nothing can compact a running `agy` conversation for the session: only a `/compact` the user types compacts (below). It needs a compact hook reply or a compact tool from Google ([#1049](https://github.com/haowjy/meridian-cli/issues/1049)).
+In progress (2026-12). The owner chose to bring the state reminder's `compact-now` reply to `agy` ([state reminder](../spawns/idle-notifications.md#state-reminder)). `agy` offers no compact hook reply or tool (a hook-injected `/compact` reaches the model as text and compacts nothing), so Meridian types `/compact` into the session's own terminal: `hc send <terminal> --if idle` under herdr, `tmux send-keys` under tmux, after checking the terminal's foreground process is that `agy`. A session in neither gets no `compact-now` choice. This replaces the earlier rule that Meridian never types into the person's terminal.
 
 ## What `agy` does that Meridian builds on
 
