@@ -32,6 +32,10 @@ Its parent closed: `spawn done` or a reply to the idle-limit ask cancels running
 
 The spawn failed before the harness started, often before a spawn directory existed. Read the line above the error first: it usually names the cause. A common one is `[spawn] deny_headless_harnesses` in `meridian.toml` blocking a headless Claude spawn. Check work-item state (`meridian work show`) and config (`meridian config show`) before suspecting the harness or provider.
 
+## Spawns on Pi, Codex or OpenCode fail with `/usr/bin/env: 'node'`
+
+A harness launched from a session gets that session's `PATH`, and Pi, Codex and OpenCode find `node` (and OpenCode itself) only through directories a login shell adds. So a lead in a terminal whose `PATH` lacks them fails to spawn on those three, while other harnesses may still work. A terminal manager that keeps a server, such as herdr, gives every terminal the environment its server started with, and an ordinary restart keeps that environment; the fix is restarting the server with a fresh environment from a login shell, not a change to Meridian. The same gap over SSH is handled by the recorded `PATH` ([saved machines](../machines.md#what-ssh-gives-a-command)).
+
 ## `work_task_dir_missing`
 
 A work item's `task_dir` no longer exists (typically a worktree removed after merge) and the project-root fallback is missing too; normally a stale `task_dir` only warns and falls back. Restore the directory, reassign it with `meridian work start <slug> --task-dir <path>`, or pass `--task-dir` on the spawn. A running agent's `task` link falls back to the project root silently, since a link can't carry a warning; if an agent edited the project root instead of its worktree, `meridian work task-dir` still prints the recorded path ([work items](../state/work-items.md#checkout-pins)).

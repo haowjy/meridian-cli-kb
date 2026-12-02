@@ -24,9 +24,13 @@ Sender identity travels in the message text, because every route carries text, u
 
 A claimed chat ID reaches its session from any project, so the reply line is a bare `meridian message cN` ([machine-wide IDs](../launch/session-references.md#ids-are-machine-wide)); it adds `-C` only for an ID issued before claims, and a machine prefix when the sender is on another machine, written with the name the receiver saved for it. The caller's identity is captured before `-C` drops project-scoped environment IDs: restoring those IDs in the target environment would let a child there claim the caller's identity.
 
-## The command leaves the sandbox by its first words
+## Every session may message
 
-A control socket, `ssh` and the people program are all out of a harness sandbox's reach, so `meridian message` runs outside it, as `meridian spawn` does ([sandboxes](../permissions/sandbox-projection.md#what-leaves-a-sandbox)). Who may send is the CLI's decision: a Meridian-launched child whose profile may not spawn is refused, and every primary may send. Claude and Codex match the first words of a command, so every reply line, help text and skill puts global options after the address (`meridian message cN -C <path> "…"`); written `meridian -C <path> message …`, the command stays sandboxed and can't reach the socket. A sandbox is fixed when the session starts, so a session started before the grant existed has to be restarted to send with the new command.
+A control socket, `ssh` and the people program are all out of a harness sandbox's reach, so `meridian message` runs outside it through the `meridian` tool, as `meridian spawn` does ([sandboxes](../permissions/sandbox-projection.md#what-leaves-a-sandbox)). Every session may send, whatever its profile: each spawn's launch block tells it to ask its parent with `meridian message`, and refusing children that may not spawn blocked exactly that. Long text goes in with `--prompt-file`, since an agent's shell can't redirect a file into the command.
+
+## Undelivered text is kept, not re-sent
+
+A message to a finished spawn names how the spawn ended, saves the text privately on the sending machine the way a spawn keeps its starting prompt, and prints a `spawn --continue <id> --prompt-file <path>` command that reuses it. Continuing on its own was ruled out: it would start paid work nobody asked for and could restart a spawn someone cancelled. A message held for a cold session (below) is saved the same way, with a `--wake --prompt-file` retry.
 
 ## A message to a cold session is held
 

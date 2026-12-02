@@ -9,24 +9,19 @@ A static binary alone doesn't solve upgrades. Points the design will need to wei
 
 ## Meridian as an MCP server
 
-Jimmy, 2026-11-20: the rewrite may make Meridian an MCP server. This is an idea for the design, not a decision.
+The one-tool shape shipped in the Python build as the sandbox escape: a single tool, `meridian`, whose input is the argument list after `meridian`, whose description says to start with `["-h"]`, and which runs the command without a shell. The CLI stays the only definition, so there is no second surface to keep in step, and one tool definition costs little context. How it works today and why: [sandboxes](../permissions/sandbox-projection.md#what-leaves-a-sandbox). The rewrite may go further and make the MCP server the per-session process; that is an idea for the design, not a decision.
 
-**The shape: one tool over the CLI.** Expose a single tool, `meridian`, whose input is an argument list and whose description says to start with `["-h"]`. The agent discovers commands through `-h` and `--json` output, as it does with the CLI. The CLI stays the only definition, so there is no second surface to keep in step, and one tool definition costs little context. Some harnesses give every agent every MCP server; Antigravity (`agy`) does. The server runs the command from the argument list, never through a shell.
-
-**What it fixes.**
-- Identity. Today the caller is known from `MERIDIAN_*` environment variables, which break wherever a shell doesn't inherit them: a harness Meridian didn't launch, or a sandboxed shell. `agy` tags each MCP call's `_meta` with `antigravity.google/conversation_id`, `root_conversation_id` and, for its own subagents, `parent_conversation_id`. The server sets the session's variables per call. Whether Claude, Codex and OpenCode put a session ID in MCP `_meta` is unchecked.
-- Sandboxes and approval. In `agy`'s Auto-mode terminal sandbox, `~/.meridian` is hidden apart from the watcher's read-only subtree, and on Linux the process list is its own, so a shell command can't use Meridian state and a child started from that shell can't reach its API. The MCP server runs outside the terminal sandbox, and the harness's own per-tool approval prompt gates it.
+**What it would fix beyond the escape.**
+- Identity. Today the caller is known from `MERIDIAN_*` environment variables, which break wherever a shell doesn't inherit them: a harness Meridian didn't launch, or a sandboxed shell. `agy` tags each MCP call's `_meta` with `antigravity.google/conversation_id`, `root_conversation_id` and, for its own subagents, `parent_conversation_id`. A server could set the session's variables per call. Whether Claude, Codex and OpenCode put a session ID in MCP `_meta` is unchecked.
 - A per-session process. Meridian already needs one to watch a session and deliver messages. In Python it costs about 90 MB; in Rust it would be small, so one MCP server per harness process, also serving the control socket, is affordable.
 
 **What it doesn't fix.**
-- MCP can't push text to the model, so each harness still needs a delivery route: hooks, Claude's session inbox, app-server connections.
+- MCP can't push text to the model, so each harness still needs a delivery route: hooks, Claude's session inbox, app-server connections, `agy`'s watcher.
 - One tool means one approval covers every command, spawns included.
-- Long waits must fit each harness's tool-call timeout, so wait in bounded calls.
+- A tool call blocks the turn and dies at the client's deadline, so long waits stay checkpointed.
 - The CLI remains the contract for people, scripts and `meridian-comms`.
 
 **What to carry into the design.**
-- One registry of operations, with typed inputs and outputs, from which the CLI and JSON surfaces (and, if ever needed, MCP) are generated.
+- One registry of operations, with typed inputs and outputs, from which the CLI and JSON surfaces (and the tool's allow-list, as the command table does today) are generated.
 - The caller as an explicit input to every operation, resolved by each harness adapter from what that harness provides: MCP call data, environment variables or a hook payload. Not read from the environment deep in the code.
 - One light process per session serving MCP and the control socket.
-
-First instance: the `agy` integration's plugin MCP server, from the `antigravity-harness` work item. Its evidence is `probe-plugin-mcp.md`, on `agy` 1.5.13.

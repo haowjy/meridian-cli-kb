@@ -9,7 +9,7 @@ The stages and where their reasons live:
 3. **Hold.** A finished turn is a candidate; the [completion hold](completion-hold.md) decides when it publishes, and a close cancels remaining work.
 4. **Finalize once.** One writer publishes the terminal outcome ([spawn outcome](../state/spawn-outcome.md)); the result is then owed to the parent ([results and waiting](results-and-waiting.md)).
 
-Nested `cancel-all` cancels only the caller's descendants, so a child's cleanup can't cancel its siblings or the primary's other work; `--include-others` widens it to the chat.
+A session may cancel only itself or its descendants; a terminal with no session context may cancel anything. That ownership check replaced a gate on spawn capability, which refused children that should cancel their own work and let any spawner cancel another session's running spawn. A refusal names the owner to message. `cancel-all` from a session cancels only its descendants and leaves the caller running, since cancelling itself would end the agent's own turn; `--include-others`, which widens it to the chat, is for a terminal.
 
 A goal belongs to the spawn, not to the work item and not only to the prompt text: spawns in one work item can have different goals, and consumers shouldn't have to parse a prompt to find one. A goal doesn't select model, harness or permissions. Its text is trimmed without template substitution, so persisted and delivered text agree.
 
