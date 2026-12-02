@@ -193,10 +193,10 @@ unanswered question, a merged PR still listed as a draft.
   `src/meridian/lib/idle/.context/CONTEXT.md`; how the mod times the compaction: the
   mod's `README.md`.
 
-On `agy` the reminder offers no `compact-now`: nothing can compact a running `agy`
-conversation without the user typing `/compact`, and the owner's wish for it there
-waits on Google ([agy idle notices](../harnesses/agy.md#idle-notices),
-[compaction direction](../harnesses/agy.md#compaction-direction)). Pi's idle extension
+On `agy` the reminder offers `compact-now` only when the session runs in a herdr terminal or
+tmux pane Meridian can verify as its own: `agy` has no hook reply or tool that compacts, so
+Meridian types `/compact` into that terminal, and only into an empty prompt box
+([compaction](../harnesses/agy.md#compaction-direction)). Pi's idle extension
 could carry the reminder but does not.
 
 ## OpenCode 2.x sensor
