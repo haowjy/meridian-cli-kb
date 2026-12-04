@@ -6,9 +6,9 @@ A workspace entry grants a harness filesystem access to a directory; context nam
 
 Committed configuration describes a team's conventional layout; local configuration overrides machine-specific paths by entry name. Names give stable merge keys when paths differ between machines; path-keyed or append-only arrays can't express a local override reliably. A dedicated loader validates the named entries, because Pydantic's `extra="allow"` would leave arbitrary named subtables as untyped dictionaries.
 
-## No global workspace
+## User-level entries and `~/.meridian/ref`
 
-There are no user-global entries: a hidden default would widen filesystem access in every project, so grants are declared per project.
+`~/.meridian/config.toml` carries user-level `[workspace.<name>]` entries shared across every project on the machine; committed `meridian.toml` and `meridian.local.toml` override them by name. Relative paths in user config resolve against `~/.meridian`, and an unreadable implicit user config is skipped. When `~/.meridian/ref` exists (including as a symlink to a directory), Meridian also projects it automatically into every harness's workspace and sandbox roots so reference-repo studies work without per-project wiring.
 
 ## Missing roots are skipped and reported
 
