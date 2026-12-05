@@ -24,6 +24,8 @@ Model and harness selection decide where a launch runs; execution policy decides
 
 Fallback covers harness availability before launch, never failures after: an authentication or capacity failure after launch needs an explicit alternative route. Enabled targets bound routing before availability and auth checks. Concrete profile rules supply backup candidates in order, independently of which settings rule matched, so changing the primary model can't hide earlier backups; glob and `no-fallback` rules don't, and an explicit model request disables fallback.
 
+An alias's texts (`description`, `note`, `prompting`) merge across layers separately from its routing fields, so a user can pin `model` in their own config and keep the package's descriptions as the package improves them. A description copied into config freezes it: later package wording never shows, and agents choosing a model read the stale text ([what a delegating agent sees](../launch/spawn-subagents.md)). Rules: mars-agents `docs/config/mars-toml.md`, "Merge Precedence".
+
 Each harness lowers the resolved effort to what it supports and reports what it can't do. Current adaptive-thinking Claude models kept reasoning in every tested configuration, so presenting an "off" switch as working would mislead ([tool permissions](../permissions/tool-permissions.md)).
 
 ## Refresh and caching

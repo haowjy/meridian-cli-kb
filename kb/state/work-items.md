@@ -42,7 +42,7 @@ Per-item reads narrow candidates through the history index before applying this 
 
 ## `work show` is a snapshot; history is `spawn list --work`
 
-`work show` is what agents run to reorient after compaction, so it shows current state: active spawns, a count of finished ones, and the exact `spawn list --work` command that lists them. Text and `--json` apply the same filter, with totals in `spawn_counts`. The full history lives in `spawn list --work`, which already has the status, model, profile, view and limit filters a history needs; a separate `work spawns` command or a `work show --all` flag would have grown into a second copy of `spawn list`.
+`work show`, and the work block of `meridian standing` that agents run to reorient after a compaction ([standing orders](../launch/standing-orders.md)), show current state: active spawns, a count of finished ones, and the exact `spawn list --work` command that lists them. Text and `--json` apply the same filter, with totals in `spawn_counts`. The full history lives in `spawn list --work`, which already has the status, model, profile, view and limit filters a history needs; a separate `work spawns` command or a `work show --all` flag would have grown into a second copy of `spawn list`.
 
 ## Commands default to the current attachment
 

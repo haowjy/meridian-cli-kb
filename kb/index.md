@@ -24,14 +24,14 @@ The CLI and the MCP server share one extension registry and operations layer (so
 
 - **`meridian.toml`** is committed project configuration; its `[project].id` is a committed project's identity. A directory with neither `meridian.toml` nor `mars.toml` is an ad-hoc place, and Meridian writes nothing into it ([project identity](state/project-identity.md)).
 - **`~/.meridian/projects/<project-id>/`** holds Meridian's runtime state: spawn rows, session events, locks, caches and artifacts. Repo-local `.meridian/` holds no state. Machine-wide files sit beside it: the ID claims under `~/.meridian/machine/ids/` ([machine-wide IDs](launch/session-references.md#ids-are-machine-wide)), the [machine inbox](inbox.md) under `~/.meridian/machine/inbox/`, and `~/.meridian/machine.json` and `machines.json` ([saved machines](machines.md)).
-- **The context work root** holds work items ([work items](state/work-items.md)).
+- **The context work root** holds work items ([work items](state/work-items.md)). **`~/.meridian/context/<project-id>/`** holds the project's hand-written context on this machine: local-source contexts and the local [standing orders](launch/standing-orders.md) root.
 - **`.mars/`** is Mars's compiled catalog; **`~/.mars/`**, Mars's user level, holds the user's own packages ([Mars user scope](mars/package-management.md#user-scope)). `.agents/` is not a catalog fallback.
 - **`.claude/`, `.codex/`, `.cursor/`, `.opencode/`, `.pi/`** are Mars's projections for each harness ([targets](mars/package-management.md#targets)).
 
 ## Topics
 
 - **[State](state/overview.md)** — project identity, spawns and launches, spawn outcome, session state, native session binding and transcript reads, portable history, durability and locking, work items, compatibility between builds, per-operation cost.
-- **Launching** — [launch system](launch/launch-system.md), [continue and fork](launch/continue-and-fork.md), [spawn and chat references](launch/session-references.md), [primaries](launch/primaries.md), [process scope](launch/process-scope.md), [session browse](launch/session-browse.md).
+- **Launching** — [launch system](launch/launch-system.md), [continue and fork](launch/continue-and-fork.md), [spawn and chat references](launch/session-references.md), [primaries](launch/primaries.md), [standing orders](launch/standing-orders.md), [what a delegating agent sees](launch/spawn-subagents.md), [process scope](launch/process-scope.md), [session browse](launch/session-browse.md).
 - **Spawns and sessions** — [spawn lifecycle](spawns/lifecycle.md), [completion hold](spawns/completion-hold.md), [results and waiting](spawns/results-and-waiting.md), [messaging a live session](spawns/messaging.md), [idle notifications](spawns/idle-notifications.md).
 - **[Harnesses](harnesses/overview.md)** — [Claude](harnesses/claude.md), [Pi](harnesses/pi.md), [OpenCode](harnesses/opencode.md), [Cursor](harnesses/cursor.md); [Antigravity](harnesses/agy.md), whose interactive sessions its plugin holds while spawns run under a runner; [statuslines](harnesses/statusline.md) across harnesses.
 - **Permissions** — [tool permissions](permissions/tool-permissions.md), [tool rule precedence](permissions/tool-rule-precedence.md), [sandboxes](permissions/sandbox-projection.md), [workspace](permissions/workspace.md).

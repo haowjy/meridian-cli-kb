@@ -26,7 +26,7 @@ Per-run values go in the first user turn so sibling runs share the system prefix
 
 ## Skills and guidance
 
-- **Delegation guidance follows capability.** Spawn guidance and the agent inventory are injected for profiles that can delegate. An opt-in skill alone was repeatedly not loaded; injecting it everywhere would waste leaf agents' context.
+- **Delegation guidance follows capability.** Spawn guidance, with a pointer to the agent inventory (`meridian spawn subagents`), is injected for profiles that can delegate; what the inventory shows and why: [what a delegating agent sees](spawn-subagents.md). An opt-in skill alone was repeatedly not loaded; injecting it everywhere would waste leaf agents' context.
 - **Packages name capabilities; Meridian maps them to commands.** Prompt packages are also used by runtimes with app tools and no shell, so Meridian syntax inside them would make their guidance unportable. Meridian's own operations guidance ships with the CLI so commands and advice change together.
 - **Lead-only skills go to leads.** Meridian's lead skills (handoff, work, notify, messaging and the like) are listed for a root launch, and for a spawn whose effective mode is `primary` ([below](#effective-mode-decides-lifetime-and-spawning)). A root launch is the user's own session, so it gets them even when its profile sets `mode: subagent`.
 - **Pi keeps native skill and context discovery** for available skills and project instructions. Ambient Pi extensions stay separately controlled, because they run code and can conflict with Meridian's managed extensions.
