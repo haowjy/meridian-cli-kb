@@ -1,6 +1,6 @@
 # Session browse
 
-`meridian session browse` is a full-screen picker for re-entering past sessions; the interface is documented in meridian-cli `docs/history.md`.
+`meridian session browse` is a full-screen picker for re-entering past sessions; the interface is documented in meridian-cli `docs/spawning.md` under "Pick up earlier work". The read-only views (`meridian live`, `spawn tree`, the triage header) are on [session views](../session-views.md).
 
 ## Re-entry is decided at activation
 
