@@ -10,6 +10,8 @@ Content is classified by meaning (system instructions, task context, the user's 
 
 The authority root selects project configuration and context; the task directory selects the checkout and the anchor for relative references. Keeping them separate lets an agent work in a nested directory or worktree without changing which project's configuration governs it ([work items](../state/work-items.md#checkout-pins)).
 
+A spawn's harness shell still starts in the project root, so the harness loads that project's Mars-generated skills, settings and `AGENTS.md`. When the task directory is elsewhere, the spawn's `# Meridian spawn` block says so in one line beside the task directory link: relative paths and plain `git` there read the project root, not the task directory. Spawns told only the link read the wrong tree: in an audit of 48 explorer spawns with a separate task directory, 19 also read the shared checkout. The line names the shell's directory and the link rather than printing the task directory's resolved path, which goes stale after `meridian task-dir` or a work switch.
+
 Relative `-f` references resolve from the task directory, with no per-file fallback: a fallback would make the chosen file depend on what happens to exist on the machine. `kb:` references resolve inside the project authority's configured KB and must stay within its root, so working in another checkout doesn't redirect KB lookup.
 
 ## Headless deny is checked before the row exists
@@ -37,7 +39,7 @@ Each launch resolves one value, `SpawnAccess(mode, offer)` (`resolve_spawn_acces
 
 - **`mode`.** An explicit profile `mode` is trusted at every launch. Without one, or without a profile, the launch decides: a root launch (`meridian`, `meridian -a X`) is `primary`, a spawn is `subagent`. A profile that sets `mode: subagent` therefore stays a subagent when the user starts it directly; letting every root launch spawn would make `mode: subagent` mean two things.
 - **Spawning.** An explicit `harness-overrides.meridian-cli.capabilities.spawn` wins either way. Otherwise an effective `primary` may spawn, and a `subagent` may spawn only when it lists `subagents:`.
-- **The offer.** A session that may spawn is offered its `subagents:` list (`declared`), or the [built-in defaults](../mars/built-in-agents.md) when it has none (`builtin`). `meridian spawn subagents` reports the same value as `source`, and a session that may not spawn gets an empty list with `empty: "cannot_spawn"`.
+- **The offer.** A session that may spawn is offered its `subagents:` list (`declared`), or the [built-in defaults](../mars/built-in-agents.md) when it has none (`builtin`). With no list and the defaults [turned off](../mars/built-in-agents.md#turning-the-defaults-off), the offer is `all`: the prompt points at `meridian spawn subagents --all`, because the bare command shows the declared list or the defaults and would list nothing. Every spawning session is told to omit `-a` for a general bounded task. `meridian spawn subagents` reports the same value as `source`, and a session that may not spawn gets an empty list with `empty: "cannot_spawn"`.
 
 Profile fields: meridian-cli `docs/reference/agent-profile.md`, `mode` and "Platform rules". Enforcement: [sandboxes](../permissions/sandbox-projection.md#the-boundary-is-the-command-table-the-rest-are-guardrails).
 

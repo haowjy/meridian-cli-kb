@@ -14,6 +14,12 @@ Pyright runs strict with warnings fatal, so uncertainty stays at the boundary wh
 
 A lightweight command catalog and lazy imports keep trivial commands from paying for operation and harness dependencies. Read-only resolution never creates project state; only `ensure` operations mutate (source checkout `src/meridian/cli/AGENTS.md` and `.context/CONTEXT.md`). Classification uses longest-prefix matching, so a command with no descriptor silently inherits its parent's bootstrap requirements: some bare command groups classify as a primary launch and can initialize state though they look read-only. Telemetry installation is split between CLI startup and operation-owned background paths, with no single process seam yet, so a change must account for both.
 
+## Render mode says who is reading
+
+Every command resolves one render mode, `agent` or `human` (`resolve_render_mode` in `src/meridian/cli/mode.py`), and help, text output and table layout read it. `--mode` wins. Otherwise a Meridian-managed session (`MERIDIAN_SPAWN_ID` set) is `agent`, even on a terminal: Codex's shell and agy's `run_command` give agents an 80x24 pseudo-terminal, and no signal that holds on every harness tells a person's terminal from an agent's. Switching managed sessions on a terminal to `human` dated from when agent mode meant JSON output, and it gave those agents human help and tables clipped to 80 columns. A person typing in a shell that inherited a managed session's environment passes `--mode human`.
+
+Two agent paths carry no managed environment, so they say so explicitly. The `meridian` MCP tool passes `--mode agent` unless the call names a mode, because a Claude Code or Codex session started by hand has no `MERIDIAN_SPAWN_ID`. `--machine` forwards the resolved `--mode` with `--format`, because the far machine's environment doesn't say an agent called.
+
 ## Removing and merging code
 
 - **Removing a seam is a hypothesis about its contract.** Check the surviving boundary behavior; where coverage is missing, add a focused contract test rather than restoring a broad suite that pins internal wiring. Decide which layer owns the remaining logic, or it scatters across callers.

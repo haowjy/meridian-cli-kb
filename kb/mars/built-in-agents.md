@@ -5,7 +5,7 @@ Meridian ships agent profiles of its own in its wheel, in meridian-cli `src/meri
 There are four:
 
 - **`inbox-router`**, which the meridian-comms router spawns ([ecosystem](../ecosystem.md#meridian-comms)). It is `model-invocable: false`, so no session is offered it.
-- **`explorer`, `session-miner` and `web-researcher`**, the default subagents. A session that may spawn and has no `subagents:` list, including `meridian` with no profile, is told about them and `meridian spawn subagents` lists them. Without them a fresh install with no prompt packages gave a primary nothing to delegate to. Who may spawn: [launch system](../launch/launch-system.md#effective-mode-decides-lifetime-and-spawning).
+- **`explorer`, `session-miner` and `web-researcher`**, the default subagents. A session that may spawn and has no `subagents:` list, including `meridian` with no profile, is told about them and `meridian spawn subagents` lists them, unless the user [turned them off](#turning-the-defaults-off). Without them a fresh install with no prompt packages gave a primary nothing to delegate to. Who may spawn: [launch system](../launch/launch-system.md#effective-mode-decides-lifetime-and-spawning).
 
 ## Which defaults, and why they carry no model
 
@@ -35,6 +35,16 @@ What this costs:
 Lookups read the bundle directory instead of an installed copy in the user's Mars store (`mars provide`), because an installed copy makes the agent's existence depend on a shared store that other processes rewrite. The copy could be missing because another sync held the lock, because an interrupted sync left its journal, because Mars refused the whole bundle over one bad entry, or because an older Mars ignored it. Two Meridian versions sharing one Mars root would also overwrite each other's copy. Reading the bundle directory at lookup time removes every one of those failures.
 
 Two other designs were passed over. Passing the profile's path to Mars on each launch (`--agent-file`) let Meridian choose the file, which is the second lookup described above. A second package root would have needed a `mars.toml` and a `.mars/` layout inside the wheel. Meridian's own skills are read in place the same way (meridian-cli `src/meridian/lib/catalog/.context/CONTEXT.md`).
+
+## Turning the defaults off
+
+`spawn.builtin_agents = false` hides `explorer`, `session-miner` and `web-researcher` for a user who doesn't want sessions offered a second set beside their own agents. How to set it and what it does: meridian-cli `docs/reference/configuration.md`, "Built-in agents". It is a Meridian setting, so it lives in Meridian's config, under `[spawn]` because `meridian.toml` rejects an `[agents]` table, and it works in the project file too, since a team may want it off for one repository. It is not called `allow_builtin_agents`, which `[harness.<h>]` already uses for a harness's own subagent feature. `inbox-router` is never hidden: meridian-comms launches it by name, and hiding it would break the inbox.
+
+**Mars excludes; the bundle path never changes.** With the setting off, every by-name lookup and every sync passes Mars `--exclude-provided` for each of the three, beside the same `--provided-root` (Mars 0.47.0 and later). A sync records the list with the bundle's path in `.mars/machine.lock`, so a plain `mars sync` run without Meridian keeps them out. The first design gave Mars a filtered copy of the bundle under `~/.meridian/cache/` instead. Mars records the bundle path in `machine.lock` as permanent, so wiping the cache and running a plain `mars sync` removed `inbox-router`, every Meridian skill and the agy hook from `.agy/`. Deleting the three agents in Meridian after a sync fails too, because Mars owns those files and a plain sync puts them back.
+
+**Changing the key runs a sync.** `meridian config set` or `reset` of `spawn.builtin_agents` runs `meridian mars sync`, so the agent files in the project's harness directories (`.agy/agents/`) follow the setting at once. Without the sync, files installed under the old value stay until some later sync, and a plain `mars sync` in between keeps doing what the old value allowed. The sync's result is a text line, or a warning when it fails; the command's JSON stays the edit itself. A hand edit or the environment variable runs no sync, and the docs say to run one. Which keys trigger it: `_MARS_SYNC_KEYS` in meridian-cli `src/meridian/lib/ops/config.py`.
+
+What this costs: a Mars older than 0.47.0 that rewrites `machine.lock` drops the list, and its next plain sync installs the three again until the next `meridian mars sync`. Which config each caller reads the setting from (a launch's snapshot, `meridian mars --root` or `--user`) is in meridian-cli `src/meridian/lib/catalog/.context/CONTEXT.md`, "Agent profiles".
 
 ## Settings
 

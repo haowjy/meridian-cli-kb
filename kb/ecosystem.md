@@ -4,7 +4,7 @@ Meridian coordinates agents; [Mars](mars/package-management.md) resolves prompt 
 
 ## Prompt packages
 
-- **meridian-base** supplies shared workers and domain-neutral coordination skills. It has no lead, because choosing a lead's roster is a domain decision. It names capabilities other runtimes can also provide, while Meridian-specific guidance ships with the CLI ([launch system](launch/launch-system.md#skills-and-guidance)).
+- **meridian-base** supplies shared workers and domain-neutral coordination skills. It has no lead, because choosing a lead's roster is a domain decision. It names capabilities other runtimes can also provide, while Meridian-specific guidance ships with the CLI ([launch system](launch/launch-system.md#skills-and-guidance)). Its text, and Meridian's own prompts and `-h`, don't assume code or git where the advice holds for any task ("the task directory", not "the source checkout"), because Meridian's users aren't all developers and its core works without git. A page that is about code or git, such as a skill's `resources/code.md`, says so plainly.
 - **meridian-dev-workflow** builds on base with the development roles and workflow.
 - **meridian-prompter** holds the agents and skills for writing, reviewing and testing what agents read; its `/prompt-principles` skill owns prompt craft, and Meridian-specific artifact formats ship with the CLI so harness changes don't change the general doctrine.
 
