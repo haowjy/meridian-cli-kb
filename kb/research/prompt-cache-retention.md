@@ -118,9 +118,11 @@ prefix as its warm call), so its window lies somewhere between 53 seconds and 55
 65-minute Neon gap follows the 55-minute call, which would have refreshed the entry, so it is
 not one 120-minute wait; Neon's upper end is still unknown. One run each, on one account.
 
-Meridian assumes a 30-minute window for every `agy` model and leaves a longer one to the
-user's config, because the idle sensor can't see which model a session runs
-([agy idle notices](../harnesses/agy.md#idle-notices)).
+Meridian reads the session's latest model from its transcript at each turn end and estimates
+60 minutes for Gemini models, 5 minutes for Claude models (Anthropic's cache) and 30 minutes
+otherwise; `[harness.agy.idle] ttl_seconds` overrides it for every model (meridian-cli
+`docs/harnesses.md`, "Idle notices and keepwarm"). The `gemini-3.8-flash-low` miss above is
+shorter than the Gemini estimate.
 
 ## Anthropic retention, which OpenCode and Pi inherit
 
