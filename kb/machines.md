@@ -50,7 +50,7 @@ A plain session reference is read on the machine in front of its ID, even when t
 
 ### Joining an inherited work item
 
-An inherited work item crosses machines only when its identity is proved, not because a slug happens to match. The source provides its project, work-root path, slug and a git commit. The joining machine attaches only if that project's work root is the same clone and contains the commit; it syncs once and checks again if needed. Otherwise the launch proceeds without an inherited item and explains why. A typed `--work` remains an explicit choice of the destination machine's copy. See [work items](state/work-items.md#joining-a-work-item-across-machines).
+An inherited work item crosses machines only when git proves it is the same item, not because a slug matches: [work items](state/work-items.md#joining-a-work-item-across-machines).
 
 ### Startup preparation is not the command's effect
 
@@ -99,11 +99,7 @@ The identity has its own file. In `config.toml`, which people sync between machi
 
 ## One protocol before the streams
 
-The caller sends only request v3. Supporting an older request as a fallback would require
-every new capability to decide whether it needs v3, and terminal mode must be chosen before
-the ready line reveals the receiver's versions. A machine without v3 is refused before any
-request byte; update it before calling it. The receiver still reads v2 from older callers and refuses unknown v3 fields instead of
-silently losing meaning.
+The caller sends only request v3 and refuses a machine without it before writing any request byte; the receiver still reads v2 from older callers and refuses unknown v3 fields instead of silently losing meaning. Why there is no fallback to an older request: [compatibility](state/compatibility.md#a-machine-call-sends-only-the-newest-request).
 
 Only internally issued reads and messages buffer output with deadlines and caps. Forwarded commands
 leave the bytes to SSH after acceptance, so a long generation needs neither a fixed hour
