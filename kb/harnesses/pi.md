@@ -8,7 +8,7 @@ A turn end alone can't establish that a Pi spawn is done: a native retry, a comp
 
 An idle Pi spawn with known running execution can get an advisory done nudge. A done directive can override known running execution, but never a result whose publication, admission or observation is still owed, and it waits for an active parent turn and for unknown evidence to resolve.
 
-**Not built yet: `spawn done` on Pi is to cancel running descendants,** as it does on the other harnesses and as `docs/commands.md` already says; today Pi's `done` finishes the spawn and leaves them running. The owner chose to make it match. Pi keeps its waits (active turn, compaction, unknown evidence, owed delivery), because the choice was about cancelling and a result owed to the parent shouldn't be dropped. A branch, `pi-done-cancels`, holds an unmerged attempt.
+**Not built yet: `spawn done` on Pi is to cancel running descendants,** as it does on the other harnesses and as `docs/commands.md` already says; today Pi's `done` finishes the spawn and leaves them running. The owner chose to make it match. Pi keeps its waits (active turn, compaction, unknown evidence, owed delivery), because the choice was about cancelling and a result owed to the parent shouldn't be dropped.
 
 Pi's completion rules stay in Pi's own profile (`lib/harness/pi_completion_profile.py`) rather than folding into the shared hold table (`hold_state.decide`). A fold would add about five Pi-only facts and rows to what is already Meridian's largest state machine, and would change two Pi outcomes: `done` above, and a quiet connection close after a successful turn, which Pi records as a failure where the other harnesses record success. That second difference has no owner decision and is left alone.
 
