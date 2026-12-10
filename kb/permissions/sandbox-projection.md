@@ -60,7 +60,7 @@ Checks that read the caller's environment are guardrails: a process running as t
 
 The guardrail compares only policy projected from Meridian-owned inputs. User harness configuration can widen real enforcement, and known widening settings are warned about without entering the comparison. Modelling user configuration exactly would track changing harness internals and fail open on any missed layer; treating every detected widening as allow-all could turn an offline caller's floor into an online one. Enforcing the caller's `subagents:` list alone wouldn't prevent escalation, because a permitted child can itself have a weaker sandbox; membership enforcement is separate ([#742](https://github.com/haowjy/meridian-cli/issues/742)).
 
-> [!FLAG] **Needs human review**: refusing a child that explicitly asks for a weaker sandbox was kept when unset values began inheriting the caller's floor (approved 2026-12-01), but which network inputs the comparison should take, given that user configuration can widen real access, has not been decided. Flagged 2026-11-07; narrowed 2026-12-01.
+Which network inputs the comparison should take, given that user configuration can widen real access, is left to the permission redesign in the Rust rewrite ([below](#how-much-a-hole-matters-now)).
 
 ## Repository content chooses nothing that runs outside
 
