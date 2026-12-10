@@ -20,7 +20,7 @@ Merges can land while a release runs, so serializing releases alone doesn't prev
 
 Collect minor and major changes on one `release/v<X>.<Y>.0` branch: separate labeled merges would push users through several breaking upgrades. Part PRs into that branch neither release nor contribute notes. Before a release branch merges, compare it with `main` as a whole, with paired benchmarks on copies of a real and a scaled runtime, workflow output comparisons and a review of every behavioral change; reviews of parts against the release branch can't reveal regressions against `main`.
 
-In mars-agents the agent leading a release merges its release PR to `main` without asking, once the whole-change review is resolved and CI is green: every boundary-crossing part was approved before it started. In meridian-cli Jimmy says when a release branch is complete, because other minor changes may still be heading for it.
+In mars-agents the agent leading a release merges its release PR to `main` without asking, once the whole-change review is resolved and CI is green: every boundary-crossing part was approved before it started. In meridian-cli the lead decides when a release branch is complete and the owner merges it (meridian-cli `AGENTS.md`, "Merging and Releasing", and `docs/releasing.md`).
 
 After rebasing a part branch, compare it with its pre-rebase head (`git range-diff`), not only the conflicts: a rebase once left a `#[cfg(unix)]` attribute on the wrong item in mars-agents, and only the Windows CI check caught it.
 

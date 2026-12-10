@@ -44,7 +44,7 @@ A continue replays the launch snapshot ([continue and fork](../launch/continue-a
 
 ## An older Mars ignores these keys silently
 
-A Mars before 0.29.0 ignores `[settings.tools]` and map entries in `[agents.<name>.tools]` without a word, so the deny does nothing there. `min_mars_version` is no guard: only `mars validate` checks it, not `mars sync` or `mars build launch-bundle` ([mars-agents #343](https://github.com/haowjy/mars-agents/issues/343)). Mars doesn't warn when `[settings.tools]` sits beside an unset or old `min_mars_version`: the warning would point users at a check `mars sync` doesn't run.
+A Mars before 0.29.0 ignores `[settings.tools]` and map entries in `[agents.<name>.tools]` without a word, so the deny does nothing there, and a Mars that old checked `min_mars_version` only in `mars validate`, so the floor doesn't stop it either. Current Mars refuses `mars sync` and `mars build launch-bundle` below the floor, and warns the author when a file uses keys newer than the floor it states (mars-agents `src/config/AGENTS.md`).
 
 ## Pattern matching, not precedence, is the weak point
 

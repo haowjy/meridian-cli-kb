@@ -78,10 +78,7 @@ A sandboxed or nested session's `meridian spawn` and `meridian message` already 
 - **Run locally from a session, `machine run` refuses.** A real call arrives over SSH with no session variables, so a request piped in where they are set is a local process's word and could claim any caller or shed any limit. The refusal is a guardrail, not the boundary ([sandboxes](permissions/sandbox-projection.md#the-boundary-is-the-command-table-the-rest-are-guardrails)).
 - **An `@` address is refused on the machine called.** A command arriving from another machine carries no session variables, and the people program reads that as a person at a terminal who may post, so a child that may not post could post by going through another machine ([messaging](spawns/messaging.md#people-go-to-a-program-the-user-names)).
 
-These limits travel with the typed caller in request v3. An unknown caller field or limit
-refuses the request rather than running a command with a dropped bound. The v2 receiver
-keeps older callers' meaning until 0.31; v1, which trusted a role check on the calling side,
-is no longer read.
+An unknown caller field or limit refuses the request rather than running a command with a dropped bound.
 
 ## What SSH gives a command
 
@@ -105,8 +102,8 @@ The identity has its own file. In `config.toml`, which people sync between machi
 The caller sends only request v3. Supporting an older request as a fallback would require
 every new capability to decide whether it needs v3, and terminal mode must be chosen before
 the ready line reveals the receiver's versions. A machine without v3 is refused before any
-request byte; update it before calling it. The receiver keeps the v2 path separately until
-0.31 for older callers and refuses unknown v3 fields instead of silently losing meaning.
+request byte; update it before calling it. The receiver still reads v2 from older callers and refuses unknown v3 fields instead of
+silently losing meaning.
 
 Only internally issued reads and messages buffer output with deadlines and caps. Forwarded commands
 leave the bytes to SSH after acceptance, so a long generation needs neither a fixed hour
