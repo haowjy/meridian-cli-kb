@@ -1,6 +1,6 @@
 # Model resolution
 
-Mars owns model aliases and harness routing; Meridian takes the route from the launch bundle and never guesses a harness from a model name. Package authors can then change model vocabulary without a Meridian release, and a model-name prefix proves neither harness support nor account readiness. Contracts: mars-agents `src/routing/AGENTS.md` and `src/models/AGENTS.md`; meridian-cli `src/meridian/lib/catalog/AGENTS.md` and `docs/configuration/mars.md`.
+Mars owns model aliases and harness routing; Meridian takes the route from the launch bundle and never guesses a harness from a model name. Package authors can then change model vocabulary without a Meridian release, and a model-name prefix proves neither harness support nor account readiness. Contracts: mars-agents `src/routing/AGENTS.md` and `src/models/AGENTS.md`; meridian-cli `src/meridian/lib/catalog/AGENTS.md` and `docs/reference/configuration.md`, "Mars-owned config".
 
 ## Possible, Curated and Selection stay separate
 
@@ -20,7 +20,7 @@ With no managed model the harness picks its default, and a stronger harness over
 
 ## Policies and fallback
 
-Model and harness selection decide where a launch runs; execution policy decides how. Project-wide operational settings load from configuration files, while per-launch policy resolves separately for each launch (ladder: meridian-cli `src/meridian/lib/config/AGENTS.md` and `docs/configuration/mars.md`). Model policies refine execution settings for a matched model. A matching profile model-policy rule beats the profile's top-level value, or a top-level effort would disable the profile's own per-model rules; overlay scalars sit above both, and CLI and environment overrides beat all of them. Project-specific agent policy belongs in Mars overlays, not in generated agent files, which the next package update replaces. An empty overlay doesn't erase profile rules.
+Model and harness selection decide where a launch runs; execution policy decides how. Project-wide operational settings load from configuration files, while per-launch policy resolves separately for each launch (ladder: meridian-cli `src/meridian/lib/config/AGENTS.md` and `docs/reference/configuration.md`, "Mars-owned config"). Model policies refine execution settings for a matched model. A matching profile model-policy rule beats the profile's top-level value, or a top-level effort would disable the profile's own per-model rules; overlay scalars sit above both, and CLI and environment overrides beat all of them. Project-specific agent policy belongs in Mars overlays, not in generated agent files, which the next package update replaces. An empty overlay doesn't erase profile rules.
 
 Fallback covers harness availability before launch, never failures after: an authentication or capacity failure after launch needs an explicit alternative route. Enabled targets bound routing before availability and auth checks. Concrete profile rules supply backup candidates in order, independently of which settings rule matched, so changing the primary model can't hide earlier backups; glob and `no-fallback` rules don't, and an explicit model request disables fallback.
 

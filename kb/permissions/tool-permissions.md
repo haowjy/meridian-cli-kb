@@ -1,6 +1,6 @@
 # Profile tool permissions
 
-A profile states tool, sandbox and approval policy; each harness enforces what its native mechanisms can express, and Meridian reports the rest. Which rule wins when several match, and project-wide denies: [tool rule precedence](tool-rule-precedence.md). Current per-harness behavior and gaps: meridian-cli `docs/agent-profiles.md`, `src/meridian/lib/safety/.context/CONTEXT.md` and `src/meridian/lib/harness/projections/.context/CONTEXT.md`.
+A profile states tool, sandbox and approval policy; each harness enforces what its native mechanisms can express, and Meridian reports the rest. Which rule wins when several match, and project-wide denies: [tool rule precedence](tool-rule-precedence.md). Current per-harness behavior and gaps: meridian-cli `docs/reference/agent-profile.md`, `src/meridian/lib/safety/AGENTS.md` and `src/meridian/lib/harness/projections/.context/CONTEXT.md`.
 
 ## Enforcement is native
 

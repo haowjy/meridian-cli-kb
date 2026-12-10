@@ -1,6 +1,6 @@
 # Native transcript reads and search
 
-A chat's conversation comes only from the harness transcript its recorded [native binding](native-session-binding.md) selects. Contract: the source checkout's `src/meridian/lib/ops/.context/CONTEXT.md`; user guide: `docs/history.md`.
+A chat's conversation comes only from the harness transcript its recorded [native binding](native-session-binding.md) selects. Contract: the source checkout's `src/meridian/lib/ops/.context/CONTEXT.md`; user guide: meridian-cli `docs/reference/commands.md`, "Sessions and history".
 
 ## Native transcripts are the only source
 

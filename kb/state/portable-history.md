@@ -1,6 +1,6 @@
 # Portable history
 
-Readable files and verified immutable ZIP archives are the authority for history; SQLite indexes are rebuildable projections. That keeps history transferable without a database or a running service, and makes repair a rebuild. Contract: the source checkout's `src/meridian/lib/state/.context/history.md`; user guide: `docs/history.md`.
+Readable files and verified immutable ZIP archives are the authority for history; SQLite indexes are rebuildable projections. That keeps history transferable without a database or a running service, and makes repair a rebuild. Contract: the source checkout's `src/meridian/lib/state/.context/history.md`; user guide: meridian-cli `docs/reference/commands.md`, "Sessions and history".
 
 ## Identity is not ownership
 

@@ -1,6 +1,6 @@
 # Launch bundle
 
-Mars resolves package content, routing and portable tool policy into a launch bundle; Meridian applies the returned policy and composes its own prompt from the selected profile, loaded skills and per-run context. Mars owns capability-to-native tool names; Meridian owns harness permission mechanisms ([tool permissions](../permissions/tool-permissions.md)). Field handling: the source checkout's `src/meridian/lib/launch/bundle_adapter.py` and `docs/agent-profiles.md`.
+Mars resolves package content, routing and portable tool policy into a launch bundle; Meridian applies the returned policy and composes its own prompt from the selected profile, loaded skills and per-run context. Mars owns capability-to-native tool names; Meridian owns harness permission mechanisms ([tool permissions](../permissions/tool-permissions.md)). Field handling: the source checkout's `src/meridian/lib/launch/bundle_adapter.py` and `docs/reference/agent-profile.md`.
 
 ## Every field is applied, reported or deliberately unread
 

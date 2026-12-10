@@ -1,6 +1,6 @@
 # Work items and checkout links
 
-A named work item outlives sessions; each execution (primary or spawn) attaches to one through its own stable links, so a running agent follows the item when it moves and follows its checkout when that changes. Mechanism and lock order: the source checkout's `src/meridian/lib/state/.context/CONTEXT.md` and `src/meridian/lib/launch/.context/CONTEXT.md`. Context configuration: `docs/configuration/context.md`.
+A named work item outlives sessions; each execution (primary or spawn) attaches to one through its own stable links, so a running agent follows the item when it moves and follows its checkout when that changes. Mechanism and lock order: the source checkout's `src/meridian/lib/state/.context/CONTEXT.md` and `src/meridian/lib/launch/.context/CONTEXT.md`. Context configuration: `docs/reference/configuration.md`, "Context".
 
 Context names working-memory paths; [workspace](../permissions/workspace.md) grants filesystem access. They serve different purposes even when they name the same directory.
 

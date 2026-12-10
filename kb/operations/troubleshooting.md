@@ -1,10 +1,10 @@
 # Troubleshooting
 
-Recovery for failures that span subsystems. User-facing recipes are in meridian-cli `docs/troubleshooting.md` and `docs/debugging.md`; upgrade-specific failures (the Codex shell-rule hook refusing a launch, the idle limit and `spawn rearm`) are in `docs/upgrading.md`.
+Recovery for failures that span subsystems. User-facing recipes are in meridian-cli `docs/troubleshooting.md`; upgrade-specific failures (the Codex shell-rule hook refusing a launch, the idle limit and `spawn rearm`) are in `docs/upgrading.md`.
 
 ## Doctor and pruning
 
-Doctor scans the current project by default; cross-project maintenance is explicit because it can be expensive and can touch paths a nested sandbox can't reach. Prune advice appears only when stale artifacts exist, not when the remaining sessions are live. Pruning must protect active state, so it selects by stored status ([spawn outcome](../state/spawn-outcome.md#select-by-stored-status-report-by-derived-status), [project identity](../state/project-identity.md)). Nested `doctor --kill-orphans` skips the reaper, which only runs in a root process. Commands: meridian-cli `docs/commands.md`.
+Doctor scans the current project by default; cross-project maintenance is explicit because it can be expensive and can touch paths a nested sandbox can't reach. Prune advice appears only when stale artifacts exist, not when the remaining sessions are live. Pruning must protect active state, so it selects by stored status ([spawn outcome](../state/spawn-outcome.md#select-by-stored-status-report-by-derived-status), [project identity](../state/project-identity.md)). Nested `doctor --kill-orphans` skips the reaper, which only runs in a root process. Commands: meridian-cli `docs/reference/commands.md`.
 
 ## A spawn shows `crashed`
 

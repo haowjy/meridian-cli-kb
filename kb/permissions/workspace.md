@@ -1,6 +1,6 @@
 # Workspace
 
-A workspace entry grants a harness filesystem access to a directory; context names working memory ([work items](../state/work-items.md)). The two can name the same directory but stay separate, so a context directory never silently becomes a filesystem grant, and workspace paths never become prompt instructions or context environment variables. Schema, resolution and harness projection: meridian-cli `docs/configuration/workspace.md`.
+A workspace entry grants a harness filesystem access to a directory; context names working memory ([work items](../state/work-items.md)). The two can name the same directory but stay separate, so a context directory never silently becomes a filesystem grant, and workspace paths never become prompt instructions or context environment variables. Schema, resolution and harness projection: meridian-cli `docs/reference/configuration.md`, "Workspace".
 
 ## Named entries, committed and local
 
@@ -20,4 +20,4 @@ Projected roots are Meridian-owned policy, kept apart from user passthrough argu
 
 Granting a root can expose instructions in it: Claude discovers skills in projected roots.
 
-Sandbox scope and approval policy are independent. On Codex, a file-change approval prompt alone doesn't prove a root is missing; the remote TUI and the managed backend have separate permission surfaces (`docs/codex-tui-passthrough.md`).
+Sandbox scope and approval policy are independent. On Codex, a file-change approval prompt alone doesn't prove a root is missing; the remote TUI and the managed backend have separate permission surfaces (meridian-cli `docs/harnesses.md`, "Codex").
