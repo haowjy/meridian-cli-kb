@@ -1,6 +1,6 @@
 # Context sync
 
-Every git context (the KB, the work directory, any `[context.<name>]` with `source = "git"`) resolves to a clone, a checkout under `~/.meridian/git/` unless a `[git."<url>"].path` override points at one the user manages. `meridian-sync`, a Rust daemon run as a user service, keeps each clone in sync with its remote: it commits local edits, fetches, integrates and pushes. It replaced the `git-autosync` hook in v0.24.0. User guidance: meridian-cli `docs/commands.md#context-sync` and `docs/reference/configuration.md`, "Context". The two halves of the code: `crates/meridian-sync/AGENTS.md` (the daemon) and `src/meridian/lib/autosync/AGENTS.md` (Python's side).
+Every git context (the KB, the work directory, any `[context.<name>]` with `source = "git"`) resolves to a clone, a checkout under `~/.meridian/git/` unless a `[git."<url>"].path` override points at one the user manages. `meridian-sync`, a Rust daemon run as a user service, keeps each clone in sync with its remote: it commits local edits, fetches, integrates and pushes. It replaced a `git-autosync` hook. User guidance: meridian-cli `docs/work.md`, "The sync daemon", and `docs/reference/configuration.md`, "Context". The two halves of the code: `crates/meridian-sync/AGENTS.md` (the daemon) and `src/meridian/lib/autosync/AGENTS.md` (Python's side).
 
 ## Why it is a daemon
 
@@ -51,10 +51,3 @@ The 2026-10-17 stray branch came from a spawn working inside the docs clone. So 
 ## Rust, inside meridian-cli
 
 The daemon is in Rust as the first piece of the planned [Rust rewrite](codebase/rust-rewrite.md). It lives in meridian-cli at `crates/meridian-sync/` rather than its own repository, because every change to the seam would otherwise take two PRs and a release. It ships as its own binary wheel on PyPI, released at meridian-cli's version and pinned exactly, so meridian-cli stays a pure Python wheel; the cost is that a source checkout's `uv sync` needs a Rust toolchain. At the rewrite it becomes part of the one `meridian` binary, and the separate wheel and the root-record seam go away. No existing autosync tool (git-sync-rs, gitwatch, dura and others were surveyed) was a base: none integrates off the worktree.
-
-## Known gaps
-
-- `meridian sync status` in a project that hasn't registered yet says stopped instead of telling you to run `meridian sync now` ([#1004](https://github.com/haowjy/meridian-cli/issues/1004)).
-- Each clone takes its own inotify instance, against a default limit of 128 per user shared with other programs; past it, clones fall back to polling ([#1005](https://github.com/haowjy/meridian-cli/issues/1005)).
-- The launchd service on macOS is untested ([#1006](https://github.com/haowjy/meridian-cli/issues/1006)).
-- The service starts outside the login shell, so an ssh agent known only to the shell is missing and fetches fail; the fix is in meridian-cli `docs/work.md`, "Share context through git".

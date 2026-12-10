@@ -9,7 +9,7 @@ Committed identity (`[project].id` in `meridian.toml`) survives moves and is sha
 
 ## Choosing a project by its ID
 
-`--project <id>` (from 0.29.0) is `-C <the folder this machine holds that project in>`: it turns into a project root once, and from there the command is what `-C` makes it, so nothing downstream learns a second way to name a project. How to use it, and what each refusal says: the source checkout's `docs/commands.md` ("Choosing a project"). The record and the reader: `src/meridian/lib/state/.context/CONTEXT.md`.
+`--project <id>` (from 0.29.0) is `-C <the folder this machine holds that project in>`: it turns into a project root once, and from there the command is what `-C` makes it, so nothing downstream learns a second way to name a project. How to use it, and what each refusal says: meridian-cli `docs/reference/commands.md` ("Global options and choosing a project"). The record and the reader: `src/meridian/lib/state/.context/CONTEXT.md`.
 
 - **A flag of its own, not `-C <id>`.** `mellow-hollow-brood` is a valid folder name and `team/app` a valid ID, so `-C` would have to guess which it was given.
 - **An ID is looked up only on the machine that runs the command.** Choosing by ID is something a machine does for its own projects. With `--machine M` the whole command runs on M, carried as typed, so M finds its own folder and no machine resolves another's paths. An older build on M rejects `--project` as an unknown option before anything runs.
