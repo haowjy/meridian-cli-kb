@@ -1,19 +1,19 @@
 # How harnesses load plugins
 
-Harnesses do not share one plugin format: Claude Code, Codex and Grok accept a Claude-format tree, while Cursor and OpenCode need different forms. Claude Code 2.1.310, Codex CLI 0.164.0, Grok 1.0.40 and 1.0.70, and OpenCode 2.1.3–2.1.4 were examined in October 2026. Cursor CLI required an account, so its entries use published documentation and schemas. See the Mars `README.md` and `docs/plugin-authoring.md` for its generated plugin support.
+Harnesses do not share one plugin format: Claude Code, Codex and Grok accept a Claude-format tree, while OpenCode needs a JavaScript module. Claude Code 2.1.310, Codex CLI 0.164.0, Grok 1.0.40 and 1.0.70, and OpenCode 2.1.3–2.1.4 were examined in October 2026. Mars's generated plugin support: mars-agents `README.md` and `docs/publishing.md`, "Build plugins for harness marketplaces".
 
 ## At a glance
 
-| | Claude Code | Codex CLI | Grok | OpenCode | Cursor (docs only) |
-|---|---|---|---|---|---|
-| Manifest | `.claude-plugin/plugin.json` (only `name` required) | own `.codex-plugin/plugin.json`, or reads Claude's and Cursor's | reads Claude's; no Grok files needed | JS module: `package.json` + default export | `.cursor-plugin/plugin.json` |
-| Catalog | `.claude-plugin/marketplace.json` | `.agents/plugins/`, then `.claude-plugin/`, then `.cursor-plugin/` | Claude's; the plugin must sit inside the catalog's directory | git or path entry in `opencode.json` | `.cursor-plugin/marketplace.json` |
-| Skills | loaded as `<plugin>:<skill>` | loaded as `<plugin>:<skill>` | loaded as `<plugin>:<skill>`, with `resources/` | registered by the module's `setup` | documented |
-| Agents | loaded, with a field allowlist | **not loaded** | loaded; subagents preload `skills:` | registered by the module through `ctx.agent`; no skill preload | documented |
-| Hooks | `hooks/hooks.json` | reads `hooks/hooks.json` | reads `hooks/hooks.json` | in-process JS only | `hooks/hooks.json`, Cursor event names |
-| MCP | `.mcp.json` | `.mcp.json`, callable; env only through `env_vars` | `.mcp.json` | registered by `setup` as `<plugin>:<server>` | `mcp.json` |
-| Plugin-root variable | `${CLAUDE_PLUGIN_ROOT}` | `PLUGIN_ROOT`, and `CLAUDE_PLUGIN_ROOT` | `GROK_PLUGIN_ROOT`, and `CLAUDE_PLUGIN_ROOT` | none | `${CURSOR_PLUGIN_ROOT}` |
-| Plugin `dependencies` | resolved (see below) | ignored | not probed | — | — |
+| | Claude Code | Codex CLI | Grok | OpenCode |
+|---|---|---|---|---|
+| Manifest | `.claude-plugin/plugin.json` (only `name` required) | own `.codex-plugin/plugin.json`, or reads Claude's and Cursor's | reads Claude's; no Grok files needed | JS module: `package.json` + default export |
+| Catalog | `.claude-plugin/marketplace.json` | `.agents/plugins/`, then `.claude-plugin/`, then `.cursor-plugin/` | Claude's; the plugin must sit inside the catalog's directory | git or path entry in `opencode.json` |
+| Skills | loaded as `<plugin>:<skill>` | loaded as `<plugin>:<skill>` | loaded as `<plugin>:<skill>`, with `resources/` | registered by the module's `setup` |
+| Agents | loaded, with a field allowlist | **not loaded** | loaded; subagents preload `skills:` | registered by the module through `ctx.agent`; no skill preload |
+| Hooks | `hooks/hooks.json` | reads `hooks/hooks.json` | reads `hooks/hooks.json` | in-process JS only |
+| MCP | `.mcp.json` | `.mcp.json`, callable; env only through `env_vars` | `.mcp.json` | registered by `setup` as `<plugin>:<server>` |
+| Plugin-root variable | `${CLAUDE_PLUGIN_ROOT}` | `PLUGIN_ROOT`, and `CLAUDE_PLUGIN_ROOT` | `GROK_PLUGIN_ROOT`, and `CLAUDE_PLUGIN_ROOT` | none |
+| Plugin `dependencies` | resolved (see below) | ignored | not probed | — |
 
 ## Claude Code
 
@@ -174,20 +174,6 @@ so mars-installed users have skills without a plugin. A project
 `opencode.json` may point at a relative plugin path, which loads in place
 from a fresh home. How Mars's generated `index.mjs` registers the tree and
 isolates each hook is in mars-agents `src/build/.context/CONTEXT.md`.
-
-## Cursor
-
-Everything here is from Cursor's documentation and published schemas.
-Cursor's own format is `.cursor-plugin/plugin.json` with skills, rules,
-agents, commands, hooks and MCP. A root `plugin.json` (the "Agent Plugins"
-form) carries only skills and MCP. Hooks receive `${CURSOR_PLUGIN_ROOT}`;
-the docs don't list `CLAUDE_PLUGIN_ROOT` as a hook alias, so Claude hook
-commands can't be assumed to resolve. MCP lives in `mcp.json` under
-`mcpServers` with `${env:VAR}`. The CLI adds marketplaces from a git URL
-but has no install subcommand; installs go through the Customize UI, and
-`agent --plugin-dir <dir>` loads a tree for local development. Mars-built
-manifests and catalogs pass Cursor's published `plugin.schema.json` and
-`marketplace.schema.json`; nothing has run on the binary.
 
 ## One repository, several loaders
 
