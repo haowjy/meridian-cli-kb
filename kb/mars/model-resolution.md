@@ -30,7 +30,7 @@ Each harness lowers the resolved effort to what it supports and reports what it 
 
 ## A reviewer avoids its spawner's lab
 
-A profile with `cross-family: lab` (today `reviewer`, `prompt-reviewer` and `design-lead`) skips its default model when that model comes from the same lab as the session spawning it, and takes the first backup from another lab, so a review doesn't share the blind spots of the model whose work it reads. Rules and precedence: meridian-cli `docs/reference/agent-profile.md`.
+A profile with `cross-family: lab` (today `reviewer`, `prompt-reviewer` and `design-lead`) skips its default model when that model comes from the same lab as the session spawning it, and takes the first runnable backup from another lab (with none, the default stays), so a review doesn't share the blind spots of the model whose work it reads. Rules and precedence: meridian-cli `docs/reference/agent-profile.md#cross-family`.
 
 - **The test is the lab, not the exact model.** One model is recorded under several IDs (route prefixes such as `opencode-go/`, effort suffixes such as `-medium`), so an exact comparison would miss silently and leave the review on its spawner's own model; sibling models from one lab also share training. The lab is the prefix of models.dev's `canonical_model_id`, with Mars's ID-prefix rule as the fallback, so there is no second rule list to keep.
 - **The key is a list of categories, `lab` its only one,** so other kinds of diversity can join later; Mars warns about and ignores a category it doesn't know, so a package written for a newer Mars still loads. It isn't named `cross-provider` because Mars already uses "provider" for the route that serves a model (`provider_order`, OpenRouter, `opencode-go`).
