@@ -16,7 +16,7 @@ The one-tool shape shipped in the Python build as the sandbox escape: a single t
 - A per-session process. Meridian already runs one per session on some harnesses to watch it and deliver messages, such as the MCP server inside each `agy` process. In Python it costs about 90 MB; in Rust it would be small, so one MCP server per harness process, also serving the control socket, is affordable.
 
 **What it doesn't fix.**
-- MCP can't push text to the model, so each harness still needs a delivery route: hooks, Claude's session inbox, app-server connections, `agy`'s watcher.
+- MCP can't push text to the model, so each harness still needs a delivery route: hooks, Claude's cross-session inbox, app-server connections, `agy`'s watcher.
 - One tool means one approval covers every command, spawns included.
 - A tool call blocks the turn and dies at the client's deadline, so long waits stay checkpointed.
 - The CLI remains the contract for people, scripts and `meridian-comms`.

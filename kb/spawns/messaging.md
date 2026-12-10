@@ -10,13 +10,31 @@ The launcher serves a common socket instead of a CLI branch and reachability che
 - **Pi:** an extension serves the socket, because Pi has no external delivery channel. A launcher-to-extension socket would add a second transport, and a file drop couldn't report failure; the cost is maintaining the wire handling in TypeScript.
 - **Claude:** the launcher's socket writes into Claude's cross-session inbox, below.
 
-## Claude primaries use the session inbox
+## The socket lives under Meridian's home
+
+A session's control socket is a file in `~/.meridian/s/`, named by a short hash of its runtime root and spawn ID (path rules and the one-minor compatibility with `/tmp`: the source checkout's `src/meridian/lib/streaming/.context/CONTEXT.md`). Nothing cleans that directory by age, and a sandbox that gets a private `/tmp` still sees it, so a route lasts as long as its session.
+
+`/tmp` is shared with every other program on the machine. On 2026-12-09 at 21:45:52, `/tmp/meridian-1000/` was deleted and recreated under 10 running sessions. Their listeners stayed up, but senders find a route by its file, so `meridian message` returned `no_route` and `meridian live` showed no route for all ten. What deleted the directory is unknown: Meridian's stale-socket sweep (it spares a live socket), systemd-tmpfiles (30-day policy, skips live sockets), the Codex sandbox and the shell commands in that evening's 435 agent transcripts were each ruled out. macOS also ages old files out of `/tmp`. A home path long enough to push the socket past 96 bytes still falls back to `/tmp/meridian-<uid>/` and stays exposed to whatever did this.
+
+The fallback is decided by path length alone, so a sender computes the same path as the runner without trying two places. A home on a filesystem that refuses Unix sockets (some FUSE or network mounts) fails at bind with the remedy, setting `MERIDIAN_HOME` to a local disk, instead of falling back.
+
+No server rebinds a deleted socket file. Deleting `~/.meridian/s/` deletes Meridian's own state, like deleting spawn records, which Meridian doesn't repair either; a rebind loop would also have to exist twice, in Python and in Pi's TypeScript extension.
+
+Other places were ruled out by a fact each:
+
+- **Beside the runtime root:** a project ID can run to 43 characters, which puts the path near macOS's 104-byte socket path limit for an ordinary home.
+- **Loopback TCP:** a network-isolated sandbox (`bwrap --unshare-net`) breaks loopback TCP while a Unix socket still connects, and a port open to every local user would need a token.
+- **Linux abstract sockets:** macOS has none, and they skip filesystem permissions.
+
+`meridian live` shows a session's activity and adds `, no route` when its socket can't be reached. Reachability is its own field (`reachable` in `--json`), because a session without a route can still be waiting on the human, working or cold. One combined state showed only `no route` for all three and grouped a session waiting on the human with the idle ones.
+
+## Claude primaries use Claude's cross-session inbox
 
 Claude's cross-session inbox delivers between tool calls, needs no extra listener, and doesn't depend on a mod loading silently. A mod also can't replace the child's stdin stream: plain `claude -p` exits after going idle even if a mod listener remains, and `$.prompt.submit` waits for the turn to end ([probes](../research/claude-code-mods-and-inbox.md)). The inbox schema comes from the Claude binary and can change without notice, and the inbox gives no receipt that separates held, refused and delivered. Claude adds its peer-safety paragraph to injected messages.
 
 Meridian doesn't send Claude's messaging token, forge a bypass-mode envelope, or override `crossSessionInbound`: each would claim authority the user hasn't given Meridian. A user can set `crossSessionInbound: "accept"` themselves.
 
-> [!FLAG] **Needs human review**: whether to replace Claude's session inbox with a mod, and whether bypass-mode primaries should hold injected messages for approval, are undecided. Flagged 2026-11-07.
+> [!FLAG] **Needs human review**: whether to replace Claude's cross-session inbox with a mod, and whether bypass-mode primaries should hold injected messages for approval, are undecided. Flagged 2026-11-07.
 
 ## The frame carries a reply address
 

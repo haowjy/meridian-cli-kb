@@ -7,8 +7,6 @@ Committed identity (`[project].id` in `meridian.toml`) survives moves and is sha
 - **A committed ID may have several parts joined by `/` (`team/app`),** so its runtime root nests under `~/.meridian/projects/`, and the ID is the root's whole path below `projects/`. Reading only the root's last directory (`app`) gave another project's valid-looking ID; `state/runtime_root.runtime_root_project_id` is the one reading of it.
 - **Global pruning is explicit.** Its activity check uses several signals: the hourly origin-file touch alone leaves a gap near its boundary.
 
-Control sockets use a short per-user path for the same reason projects can move: runtime paths can exceed the Unix socket limit (`src/meridian/lib/streaming/.context/CONTEXT.md`).
-
 ## Choosing a project by its ID
 
 `--project <id>` (from 0.29.0) is `-C <the folder this machine holds that project in>`: it turns into a project root once, and from there the command is what `-C` makes it, so nothing downstream learns a second way to name a project. How to use it, and what each refusal says: the source checkout's `docs/commands.md` ("Choosing a project"). The record and the reader: `src/meridian/lib/state/.context/CONTEXT.md`.
