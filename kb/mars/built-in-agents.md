@@ -32,7 +32,7 @@ What this costs:
 
 ## Why it is read in place
 
-Lookups read the bundle directory instead of an installed copy in the user's Mars store (`mars provide`), because an installed copy makes the agent's existence depend on a shared store that other processes rewrite. The copy could be missing because another sync held the lock, because an interrupted sync left its journal, because Mars refused the whole bundle over one bad entry, or because an older Mars ignored it. Two Meridian versions sharing one Mars root would also overwrite each other's copy. Reading the bundle directory at lookup time removes every one of those failures.
+Lookups read the bundle directory instead of an installed copy in the user's Mars store (what the deprecated `mars provide` staged), because an installed copy makes the agent's existence depend on a shared store that other processes rewrite. The copy could be missing because another sync held the lock, because an interrupted sync left its journal, because Mars refused the whole bundle over one bad entry, or because an older Mars ignored it. Two Meridian versions sharing one Mars root would also overwrite each other's copy. Reading the bundle directory at lookup time removes every one of those failures.
 
 Two other designs were passed over. Passing the profile's path to Mars on each launch (`--agent-file`) let Meridian choose the file, which is the second lookup described above. A second package root would have needed a `mars.toml` and a `.mars/` layout inside the wheel. Meridian's own skills are read in place the same way (meridian-cli `src/meridian/lib/catalog/.context/CONTEXT.md`).
 
