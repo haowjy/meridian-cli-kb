@@ -34,8 +34,8 @@ A tools list grants the named tools; it doesn't mean "only these". A map with `'
 
 ## Permission sets add across layers
 
-Network host sets and the `allowed` and `disallowed` lists of `[agents.<name>.tools]` add across configuration surfaces. Tool rule tables (`[settings.tools]` and the map entries of `[agents.<name>.tools]`) merge by key instead, so the user's most specific file wins; how they combine with a profile's rules is in [tool rule precedence](tool-rule-precedence.md). A package can't replace a consumer's deny: it can't ship `[settings]`, and a profile's rules never replace a project-wide one. A dependency must never erase the consumer's restriction.
+Network host sets add across configuration surfaces. Tool rule tables (`[settings.tools]` and `[agents.<name>.tools]`) merge by key instead, so the user's most specific file wins; how they combine with a profile's rules is in [tool rule precedence](tool-rule-precedence.md). A package can't replace a consumer's deny: it can't ship `[settings]`, and a profile's rules never replace a project-wide one. A dependency must never erase the consumer's restriction.
 
 ## Platform grants
 
-Meridian adds the control-plane grants it needs to operate. A child needs `meridian spawn done` and `spawn rearm` to signal completion, so profile rules can't deny those two; read and launch grants yield to an equal or narrower profile restriction. The sandbox side is in [sandboxes](sandbox-projection.md#what-leaves-a-sandbox).
+Meridian adds the control-plane grants it needs to operate: a child needs `meridian spawn done` and `spawn rearm` to signal completion. On Pi, Codex and OpenCode the grants are decided before any tool rule, so no profile rule can take them away. Claude checks every deny and ask before any allow, so there a matching deny or ask still restricts a grant, and `bash: deny` under `approval: auto` or `never` removes Bash with the grants; the dry run reports it ([tool rule precedence](tool-rule-precedence.md#pattern-matching-not-precedence-is-the-weak-point)). The sandbox side is in [sandboxes](sandbox-projection.md#what-leaves-a-sandbox).
