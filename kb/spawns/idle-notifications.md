@@ -85,9 +85,9 @@ Pi chooses a TTL from the observed provider and `PI_CACHE_RETENTION`: Anthropic 
 seconds for short retention and 3600 for long; OpenAI long retention and OpenAI Codex
 use an estimated 1800 seconds; unsupported providers and OpenAI short retention are
 unknown. OpenCode estimates 1800 seconds for OpenAI and leaves other providers unknown;
-signed-in Codex and Work retention is not established by that estimate. `agy` has no
-detection and gets a default 1800 seconds for every model, though its windows differ by
-model (Neon Medium outlasts an hour). The estimates
+signed-in Codex and Work retention is not established by that estimate. `agy` estimates
+from the model of the transcript's latest response: 3600 seconds for Gemini, 300 for
+Claude, 1800 otherwise ([agy idle notices](../harnesses/agy.md#idle-notices)). The estimates
 are not backend guarantees, and detection by provider can't tell models apart, so an
 older model may get an estimate that is too long. A configured `ttl_seconds` wins over
 detection and over these defaults. The [retention research](../research/prompt-cache-retention.md) has the
@@ -231,7 +231,7 @@ A notice leads with its reason and session context. A cache countdown is compute
 sent and marks estimates as such, so a provider heuristic doesn't read as a guarantee.
 
 `[notify]` and `[idle]` use standard config precedence; per-harness settings are more
-specific within the same level. See `docs/configuration.md` and the source checkout's
+specific within the same level. See meridian-cli `docs/reference/configuration.md` and the source checkout's
 `src/meridian/lib/config/AGENTS.md`.
 
 ### SMTP password from a file

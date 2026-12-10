@@ -22,7 +22,7 @@ Meridian sets `CLAUDE_CODE_PROMPT_CACHE_TTL=5m` for a non-interactive spawn whos
 
 A spawn whose profile says `mode: primary` gets no override and keeps whatever its environment or Claude resolves, an hour in subscription usage. These roles orchestrate for hours and idle past five minutes waiting on children, and a wake after the TTL re-caches the whole context: one 2.4-hour orchestrator spawn rebuilt it 13 times, 3.25M tokens. The TTL keys on `mode` rather than a second profile field because `mode` already marks the long-lived roles ([effective mode](../launch/launch-system.md#effective-mode-decides-lifetime-and-spawning)). Keepwarm pings can't help a spawned orchestrator either: idle automation runs only for primaries ([idle notifications](../spawns/idle-notifications.md#primaries-only)), so the cache lifetime is the only lever there.
 
-Claude reapplies its `settings.json` environment after launch, so an entry there decides the value in either case. Settings and precedence: meridian-cli `docs/harness-integration.md#claude-prompt-caching`; provider lifetimes: [retention research](../research/prompt-cache-retention.md).
+Claude reapplies its `settings.json` environment after launch, so an entry there decides the value in either case. Settings and precedence: meridian-cli `docs/harnesses.md`, "Claude" > "Prompt caching"; provider lifetimes: [retention research](../research/prompt-cache-retention.md).
 
 ## Waits are a small share of Claude usage
 
