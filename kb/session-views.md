@@ -44,7 +44,7 @@ Agents get no extra instruction to pass `--goal` or `--desc` so that views and t
 
 **Which primaries a work item shows.** A primary belongs to its session's current work item ([work items](state/work-items.md#which-spawns-belong-to-an-item)), so a primary that started spawns under one item and then switched to another would drop out of the first while those spawns still run. The dashboard also lists, under the first item, any live primary with a running child there, marked `now on <other item>`.
 
-**"All recent projects" is bounded.** Reading every project's history took 5.26 s for 346 projects. The overview reads projects with a live primary first, then by recent activity, and stops at 25 projects or 1.5 s, saying how many it left out. A project whose history index can't be read (written by a newer build, mid-rebuild, corrupt) is left out instead of failing the whole read; `meridian live` and `spawn list --global` were changed to do the same.
+**"All recent projects" is bounded.** Reading every project's history took 5.26 s for 346 projects. The overview reads projects with a live primary first, then by recent activity, and stops at 25 projects or 1.5 s, saying how many it left out. A project whose history index can't be read (written by a newer build, mid-rebuild, corrupt) is left out instead of failing the whole read, as `meridian live` and `spawn list --global` do.
 
 **Spend counts each token once, and counts main-session cache misses.** A session's spend popover sums its subtree's tokens through `uncached_input_tokens()` in `lib/harness/cost.py`: Codex counts cache reads and writes inside its input total while the other harnesses report them beside it, so adding the buckets as reported double-counts Codex's cache. The popover shows main-session prompt-cache misses (`CacheMissCounter` in `lib/harness/cost.py`, tapped during `parse_session_target`'s single transcript pass so OpenCode DBs stay scoped to the opened session and Pi follows its reopened branch) rather than a cache-hit percentage, keeping percentages in the popover solely for spawn cost shares.
 
@@ -72,8 +72,6 @@ The page shows transcripts, reports and work files: text written by models and t
 - **A restart notice after an upgrade.** An old server process can't read state a newer build wrote, so each response compares the running version with the installed one and the page asks for a restart on a mismatch. Every response passes the same middleware, errors included, because a failed read after an upgrade is when the notice matters most.
 
 The page polls every 10 seconds; nothing streams, by the owner's choice. Polling stays cheap because every open tab shares one `live` read.
-
-Planned next, by the owner's choice: a filter for sessions waiting on the person ([#1300](https://github.com/haowjy/meridian-cli/issues/1300)) and a card at each spawn in a session's turns ([#1301](https://github.com/haowjy/meridian-cli/issues/1301)).
 
 ## No task list under a work item
 

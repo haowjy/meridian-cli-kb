@@ -1,6 +1,6 @@
 # Codebase guide
 
-The source checkout's `src/meridian/AGENTS.md` and `.context/CONTEXT.md` describe the package layers and entry points, subdirectory guidance owns the rules for each area, and `tests/AGENTS.md` owns testing. This page keeps reasons that span the tree. Remaining cleanup work is tracked in [#569](https://github.com/haowjy/meridian-cli/issues/569); deferred items sit in each directory's `.context/TODO` and `FUTURE`.
+The source checkout's `src/meridian/AGENTS.md` and `.context/CONTEXT.md` describe the package layers and entry points, subdirectory guidance owns the rules for each area, and `tests/AGENTS.md` owns testing. This page keeps reasons that span the tree. Deferred items sit in each directory's `.context/TODO` and `FUTURE`.
 
 ## Static typing
 
@@ -42,7 +42,3 @@ A source-tree lint may use a text prefilter only for identifier tokens: string l
 ## Flaky tests: fix or delete, after checking
 
 Before deleting a flaky test, break the behavior it protects and run the rest of the suite. If nothing else fails, make its coverage deterministic instead. A flake can expose a product bug, so investigate the product as well as the test ([testing](testing.md)).
-
-## Documentation checks
-
-`meridian kg check` validates document links and `meridian mermaid check` validates diagrams; both share one Markdown extraction library. Usage and parser limits are in the Markdown validation skill.
