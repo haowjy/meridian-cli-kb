@@ -12,8 +12,6 @@ Events are past-tense moments named for what happened; notification events use t
 
 Each fact about an event has one owner: separate publishers and separate definitions of "session exists" made attachment and work-directory events disagree. Work activation is defined in [work items](state/work-items.md#activation-means-someone-chose-the-item).
 
-> [!FLAG] **Needs human review**: whether a primary launch that attaches a work item should fire `work.activated` is undecided. Flagged 2026-11-07.
-
 ## Command hooks come only from user config
 
 A command hook runs in Meridian's process, outside the sandbox of the session whose command fired it. A row in a project's `meridian.toml` or `meridian.local.toml` is a file a sandboxed session can write, so the session could add a hook and fire it with an allowed command such as `meridian work start`, and a repository could run a command the person never chose ([#1155](https://github.com/haowjy/meridian-cli/issues/1155)). So command rows load only from the canonical user config file, judged by the file and not by a layer name, because `--config` and `MERIDIAN_CONFIG` can label repository content as the user layer. Project files keep builtin hooks, which run no command of their own; a command row there is ignored with a warning naming the user config. A user hook that calls a repository script still trusts that script. The same rule covers the other settings an escaped command reads ([sandboxes](permissions/sandbox-projection.md#repository-content-chooses-nothing-that-runs-outside)). User guidance: meridian-cli `docs/hooks.md`; the loader: `src/meridian/lib/hooks/AGENTS.md`.
