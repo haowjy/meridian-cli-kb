@@ -24,6 +24,17 @@ A spawn whose profile says `mode: primary` gets no override and keeps whatever i
 
 Claude reapplies its `settings.json` environment after launch, so an entry there decides the value in either case. Settings and precedence: meridian-cli `docs/harness-integration.md#claude-prompt-caching`; provider lifetimes: [retention research](../research/prompt-cache-retention.md).
 
+## Waits are a small share of Claude usage
+
+Every Claude transcript on homebox over 28 days to mid-November 2026 (6,435 sessions) put cache rebuilds after a wait at 3–4% of input-side usage and cache reads at 80%. Each turn re-reads the whole context, so usage follows turn count times context size: 45% of spend was on responses carrying 200k tokens or more, and the weeks that hit the weekly limit were the weeks with the most responses, mostly from coders. A change to cache lifetimes or waits can't move the weekly limit much; fewer turns or smaller contexts can. Compacting earlier is the open lever: Claude's `autoCompactWindow` is set to 500,000 for the large models, and a profile's `autocompact_pct` sets a spawn's threshold, but whether an earlier threshold saves usage once the compaction and the lost context are counted is unmeasured.
+
+At API prices a five-minute cache write costs 1.25× input and a one-hour write 2×, so moving every spawn to the hour would cost about 2.8% more overall. How the subscription's weekly limit weighs the two writes is unknown, and it decides whether the forced five-minute TTL above should exist.
+
+In five-minute spawns, 979 of 1,237 rebuilds came from a foreground command (a test run, a `sleep` loop) blocking past the TTL. Capping foreground commands doesn't fix this:
+
+- `BASH_MAX_TIMEOUT_MS` is a hard limit. A command Claude can't move to the background (anything starting with `sleep`) is killed at it, and an agent told "max 4 minutes" wrapped its own 12-minute verification in `timeout 235`, killed it and started over.
+- `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` (undocumented) moves a command to the background without killing it, and a command up to about nine minutes then returns to a warm cache. It pays only if the agent takes fewer than about five responses between the move and the command finishing, since each costs a tenth of the context; spawned agents took 7–11, mostly polling, and re-ran the moved command 9% of the time. Meridian doesn't set it; homebox's `~/.meridian/config.toml` sets it to 270,000 ms under `[env]` as a local trial, kept only if measured agents average under five responses per move.
+
 ## No profile field reaches a native Claude subagent
 
 Claude launches its own subagents, under `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`. A profile that Mars emits as a native agent never passes through a Meridian launch ([native agent emission](../mars/package-management.md#targets)), so no profile field sets its cache lifetime: a long-lived native subagent keeps the five-minute default and rebuilds after an idle gap. Routing the role through Meridian is what makes a launch-time policy reach it.
