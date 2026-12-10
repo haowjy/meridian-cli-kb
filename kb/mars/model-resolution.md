@@ -12,7 +12,7 @@ The commands split the same way: `models list` is the human inventory, `models a
 
 ## The native model ID comes from the route
 
-One canonical model can need different native IDs: provider-qualified for OpenCode, bare for Codex. Mars supplies the value for the selected harness, and every native model boundary uses it. Cursor encodes effort in its model slugs, so Mars resolves the full launch slug ([Cursor](../harnesses/cursor.md)).
+One canonical model can need different native IDs: provider-qualified for OpenCode, bare for Codex. Mars supplies the value for the selected harness, and every native model boundary uses it.
 
 ## A model is optional
 

@@ -1,6 +1,6 @@
 # Harness abstraction
 
-A harness is an external AI runtime (Claude, Codex, Cursor, OpenCode, Pi, Antigravity's `agy`) integrated through a validated `HarnessBundle`. Launch policy resolves intent; the harness layer translates it into native mechanisms and normalizes events, and never re-runs policy precedence or model routing. Ports and the steps for adding a harness: the source checkout's `src/meridian/lib/harness/AGENTS.md` and `.context/CONTEXT.md`. Adding a harness still touches more than one adapter and its registration; `HARNESS_EXTENSION_TOUCHPOINTS` lists the extra places.
+A harness is an external AI runtime (Claude, Codex, OpenCode, Pi, Antigravity's `agy`) integrated through a validated `HarnessBundle`. Launch policy resolves intent; the harness layer translates it into native mechanisms and normalizes events, and never re-runs policy precedence or model routing. Ports and the steps for adding a harness: the source checkout's `src/meridian/lib/harness/AGENTS.md` and `.context/CONTEXT.md`. Adding a harness still touches more than one adapter and its registration; `HARNESS_EXTENSION_TOUCHPOINTS` lists the extra places.
 
 ## Seams
 
@@ -29,4 +29,4 @@ A connection reports whether the harness acknowledged a message or the message w
 
 Adapters depend on upstream event names, payloads and binaries, which change without notice. A sensor that never fires needs positive evidence of activity, not just an absence of errors, and should be probed on the version users actually run. Before removing a workaround for an upstream bug, reproduce the original failure on the current binary: a closed issue doesn't show it was fixed. A running harness keeps the mod or extension it loaded at session start after the CLI on `PATH` is upgraded, so changing a flag or reply shape that bundled code calls can break live sessions until they restart.
 
-Harness specifics: [Claude](claude.md), [Pi](pi.md), [OpenCode](opencode.md), [Cursor](cursor.md). [Antigravity](agy.md), whose interactive sessions are held by its plugin rather than a runner. What each harness lets Meridian put in its footer: [statuslines](statusline.md).
+Harness specifics: [Claude](claude.md), [Pi](pi.md), [OpenCode](opencode.md). [Antigravity](agy.md), whose interactive sessions are held by its plugin rather than a runner. What each harness lets Meridian put in its footer: [statuslines](statusline.md).
