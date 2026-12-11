@@ -26,12 +26,15 @@ count: most of its tokens repeat what the state already says. The steps only wor
 recorded state is current, which is what the [idle state reminder](../spawns/idle-notifications.md#state-reminder)
 is for.
 
-A handoff to a lead in another project passes `--from cN` under `-C <other project>`:
-the ID is [machine-wide](session-references.md#ids-are-machine-wide), so the new lead reads
-the origin's report and log from its own project. It leaves `--work` out, because a work
-item belongs to one project. An ID issued before machine-wide IDs counts per project and
-could name a different chat there, so for one of those the handoff leaves `--from` out and
-the brief names the origin as `meridian -C <origin project> session log cN`. The bundled
-`handoff__meridian` skill carries the command.
+A handoff command is printed for a person to run, so it carries no `-C`: the lead's project
+is the folder it runs in, and a lead in another project gets `cd <other project> && meridian
+-a AGENT --from cN`. `-C` is for an agent's own shell, where an inherited
+`MERIDIAN_PROJECT_DIR` wins over `cd`. The ID is [machine-wide](session-references.md#ids-are-machine-wide),
+so the new lead reads the origin's report and log from its own project. A work item belongs to
+one project, so `--from` attaches the origin's item only in that project; from another project
+the prior-session block names the item's folder by absolute path instead, and only after
+checking that the origin's recorded checkout still holds the origin's project (a moved
+project's old path can hold another one). The bundled `handoff__meridian` skill carries the
+command.
 
 Re-entry from the session picker is in [session browse](session-browse.md).
