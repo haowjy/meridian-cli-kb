@@ -2,6 +2,10 @@
 
 The release steps and compatibility policy are in meridian-cli `docs/releasing.md` and mars-agents' release guidance; this page keeps the reasons.
 
+## For now: merges to `main` carry `release:skip`
+
+As of 2026-12-12 the owner is not installing the 0.37 line, because its efficiency changes break things. Until he says the 0.37 line is good, PRs merged to `main` are labeled `release:skip`, live checks run from a worktree with `uv run` instead of an installed build, and saved machines are not upgraded. Nothing is lost by skipping: the next release's notes collect every PR merged since the last release commit, `release:skip` merges included (`docs/releasing.md`). Minor and major work still collects on its release branch.
+
 ## One changelog writer
 
 The release job writes `CHANGELOG.md` from merged PR bodies. Branches editing a shared Unreleased section conflicted, and a rebase could put notes under a version that had already shipped. A malformed merged PR body stops the release before it writes; fix the body and rerun. Edit a PR body only from a fetched copy you checked isn't empty: `gh pr edit --body-file` on a file that a failed `gh pr view` left empty wipes the body, and with it the release notes.
