@@ -16,7 +16,7 @@ OpenCode takes different model shapes for session creation and for prompts, and 
 
 ## A new session inherits what the source chose
 
-> Not yet released: this is on `release/v0.38.0`. Installed builds through v0.37 copy settings per path, and their `--from` carries none.
+> Released in v0.38.0. Builds through v0.37 copy settings per path, and their `--from` carries none.
 
 `--fork`, `--fork-fresh` and `--from` default each launch setting to what the first local source chose explicitly; typed flags rank first, then a new `-a` agent's settings, then those inherited defaults, then config. The rule and the three ways the flags differ are taught in meridian-cli `docs/spawning.md` ("Pick up earlier work"); one function, `inherit_launch` in `src/meridian/lib/launch/inherit.py`, computes the defaults, and the policy resolver ranks them under an `inherited` provenance tier so a chain of `--from` launches still records where each value came from.
 
