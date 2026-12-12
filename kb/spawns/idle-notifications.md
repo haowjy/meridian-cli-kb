@@ -20,10 +20,18 @@ launch.
 
 ## Each stage fires at most once per stretch
 
-Each push and warning fires at most once between user prompts. Finished turns move
+Each push and warning fires at most once per idle cycle. Finished turns move
 pending deadlines but do not re-enable sent stages. Durable state lets adapter reloads
-rebuild timers without sending duplicates. The Claude mod's keepwarm pings and state
-reminder (below) follow the one warning and leave this rule as it is.
+rebuild timers without sending duplicates. Keepwarm pings and the state reminder
+(below) follow the one warning and leave this rule as it is.
+
+A non-return, non-prompt wake turn (a message from another session or a finished spawn)
+arriving after a warning that acted (`done["warn"] == "sent"`) re-warms the cache and
+opens a fresh stretch and warning cycle (push, cache warning, state reminder, `compact-now`
+if context meets `compact_min_tokens`, and a fresh keepwarm budget, even after
+`stop-waiting`). Skipped (`skipped:late-fire`, `skipped:early-fire`) and failed warnings
+do not open a new cycle, so a laptop that slept does not set off extra cycles that cost
+cache rebuilds.
 
 A warning that goes out in the push's place answers the push for the rest of the stretch.
 When the warning lands first, the push is dropped; without counting it as answered, the
@@ -98,21 +106,22 @@ so more sessions can get a cache warning. Long Anthropic cache writes cost more;
 `short` opts out. Pi's `openai-codex` adapter did not apply the setting in the version
 observed.
 
-## Keepwarm pings (Claude)
+## Keepwarm pings
 
-On an interactive Claude primary, the user can turn on keepwarm: after the cache
-warning, the `meridian-idle` mod sends the model a short prompt so the cache stays
-warm while the user is away. How it times, submits and stops pings is in the mod's
-`README.md` (source checkout `src/meridian/claude_runtime/meridian-idle/`).
+On an interactive Claude or `agy` primary, the user can turn on keepwarm: after the cache
+warning, Meridian core sends the model a short prompt so the cache stays warm while the
+user is away. Core owns the prompt-cycle state in `~/.meridian/idle/keepwarm/<harness>-<session>.json`,
+prompt wording, reply parsing, and `compact_min_tokens` checks; the Claude mod and `agy`
+sensor only observe the host, check quiet/busy state, deliver prompts, and run compaction.
 
 - **The warning places ping 1.** `warn_minutes` defaults to 10, so on a one-hour
   Claude cache the warning and the first ping land 50 minutes after the turn. The lead
   is set globally (`[idle] warn_minutes`) or per harness (`[harness.<h>.idle]
   warn_minutes`): one lead can't fit every cache window (a one-hour Claude cache, a five-minute
   Anthropic cache on Pi short retention), and where a TTL is an estimate the user may want more margin.
-- **The mod times the later pings, and they send no notice.** Core still fires the
-  warning once per stretch on every harness. Why core does not re-claim the warning
-  for each ping: `src/meridian/lib/idle/.context/CONTEXT.md`.
+- **Core schedules later pings, and they send no notice.** Core fires the warning once
+  per stretch on every harness and stores prompt-cycle state in `idle/keepwarm/` so older
+  builds never open it (`src/meridian/lib/idle/.context/CONTEXT.md`).
 - **Never on a cold cache.** A ping on an expired cache pays for the rebuild it was
   meant to avoid. So a ping that cannot go out a minute before expiry is dropped,
   and that ends the stretch's pings.
@@ -127,19 +136,16 @@ warm while the user is away. How it times, submits and stops pings is in the mod
 - **The user or their config turns it on, never the model.** Keepwarm costs
   money, so it is opt-in: `[idle] keepwarm` (default `false`, overridable under
   `[harness.<harness>.idle]`) sets where every session starts, and
-  `/keepwarm on|off` overrides that for the session. The keys are global because
-  keepwarm is one preference timed from the provider's cache lifetime; the harness
-  is only the adapter that can act on it, Claude and `agy` today. Core answers the default in `meridian idle config`, so the mod still
-  reads no Meridian config itself. A restart, resume or `/clear` returns to the
-  config default, because `/clear` starts a new conversation. The model can
-  neither turn the mode on nor off.
-- **A stretch's pings end on `stop-waiting`, a compaction, or a cold deadline.** Both leave the
-  mode on for the next absence. The ping and the denied-tool reason say that
-  `stop-waiting` means the model stops waiting for the user and accepts the cache
-  going cold, so a model that stops knows what it gives up. A compaction of the
-  main conversation ends them because the cache they protected is gone: a ping
-  would only prefill the new summary. Subagent compactions and `precompute`
-  leave the main cache alone and change nothing.
+  `/keepwarm on|off` persists an override for the session in `idle/keepwarm/` (surviving
+  restarts and resumes; `/clear` starts a new session ID so the config default returns).
+  The model can neither turn the mode on nor off.
+- **A stretch's pings end on `stop-waiting`, a compaction, or a cold deadline.** All leave
+  the mode on for the next absence. Automatic compaction of the main conversation ends
+  keepwarm pings on both Claude and `agy` because the cache they protected is gone: a ping
+  would only prefill the new summary. Subagent compactions and `precompute` leave the main
+  cache alone and change nothing. On `agy`, Meridian sends the end notice and stops the
+  watcher only when it stops something it was doing (keepwarm pings that ran, or a
+  `compact-now` outcome); with keepwarm off, `agy` stays listening.
 - **Warming, not working.** The user allowed keeping the cache warm, not resuming
   work, so during a ping's turn the mod denies main-loop tool calls that Claude does
   not mark read-only. Subagent tool calls are not gated. The ping is sent as the plugin, not as the user, so the model does not read
@@ -164,9 +170,10 @@ visible turn through the inbound gate and can't keep the turn read-only. Spawned
 
 ## State reminder
 
-When the cache warning fires in an interactive Claude or `agy` primary that has a work item,
-the session gets one prompt asking it to bring the work item's recorded state up to
-date in place: status, decisions with their reasons, open questions, promises to other
+When the cache warning fires in an interactive Claude or `agy` primary, with or without a
+work item, the session gets one prompt asking it to bring its work item's recorded state up
+to date in place (or write nothing if there is no work item) and optionally choose
+`compact-now`: status, decisions with their reasons, open questions, promises to other
 sessions, where it stopped. A resume or a `--from` handoff catches up from that recorded
 state first ([continue and fork](../launch/continue-and-fork.md#catch-up-starts-from-recorded-state)),
 so the state has to be current when the session goes quiet. Leads resumed days later
@@ -175,23 +182,21 @@ unanswered question, a merged PR still listed as a draft.
 
 - **At the warning, because the cache is still warm.** The turn reads a cache the
   session was about to lose, so it costs little. With keepwarm on, the reminder takes
-  ping 1's place; with keepwarm off it is one unrequested turn.
+  ping 1's place; with keepwarm off it is one unrequested turn and leaves `agy` listening.
 - **On by default, with its own opt-out** (`[idle] state_reminder`, overridable under
-  `[harness.<h>.idle]`): it is one turn per idle stretch on a warm cache, where
+  `[harness.<h>.idle]`): it is one turn per warning cycle on a warm cache, where
   keepwarm's repeated pings are a spending choice the user opts into.
-- **Only with a work item.** The work item holds the recorded state; without one there is
-  nothing to update.
-- **Not a ping.** The reminder turn must be allowed to write files, which Claude's ping turns deny,
-  and `stop-waiting` means nothing to it.
-- **The model may ask to compact (Claude).** A reply whose last line is `compact-now` (the work
-  item now holds what resuming needs) makes the mod compact the conversation while the
-  cache is still warm, so the user returns to a small context. Pings don't offer it.
-- **Core decides, the harness delivers**, as with the rest of idle: the Claude mod
-  submits the reminder and compacts; `agy`'s sensor queues it in the turn queue.
-  How the reminder rides the single warning without a new `IdleState` field and
-  reaches a sensor without core naming a harness:
-  `src/meridian/lib/idle/.context/CONTEXT.md`; how the mod times the compaction: the
-  mod's `README.md`.
+- **With or without a work item.** A session without a work item writes nothing, but still
+  benefits from `compact-now` when its context meets `compact_min_tokens`.
+- **Not a ping.** The reminder turn must be allowed to write files, which Claude's ping turns deny;
+  `stop-waiting` is offered only when keepwarm is on.
+- **The model may ask to compact.** A reply whose last line is `compact-now` (when context
+  meets `compact_min_tokens`) makes core instruct the harness to compact while the cache is
+  still warm, so the user returns to a small context. Pings don't offer it.
+- **Core decides, the harness delivers.** Core owns prompt state in `idle/keepwarm/`,
+  rendering, reply parsing, and `compact_min_tokens` checks; the Claude mod submits the
+  reminder and compacts via `$.session.compact`, and `agy`'s sensor queues it in the turn
+  queue (`src/meridian/lib/idle/.context/CONTEXT.md`).
 
 On `agy` the reminder offers `compact-now` only when the session runs in a herdr terminal or
 tmux pane Meridian can verify as its own: `agy` has no hook reply or tool that compacts, so
