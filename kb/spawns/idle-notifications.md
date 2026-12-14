@@ -143,9 +143,11 @@ sensor only observe the host, check quiet/busy state, deliver prompts, and run c
   the mode on for the next absence. Automatic compaction of the main conversation ends
   keepwarm pings on both Claude and `agy` because the cache they protected is gone: a ping
   would only prefill the new summary. Subagent compactions and `precompute` leave the main
-  cache alone and change nothing. On `agy`, Meridian sends the end notice and stops the
-  watcher only when it stops something it was doing (keepwarm pings that ran, or a
-  `compact-now` outcome); with keepwarm off, `agy` stays listening.
+  cache alone and change nothing. On `agy`, Meridian stops the watcher only when it stops
+  something it was doing (keepwarm pings that ran, or a `compact-now` attempt); with
+  keepwarm off, `agy` stays listening. Ended pings get a notice that wakes the model;
+  `compact-now` ends silently, so the model doesn't recap into the new summary
+  ([after `compact-now`](../harnesses/agy.md#compacting-from-the-state-reminder)).
 - **Warming, not working.** The user allowed keeping the cache warm, not resuming
   work, so during a ping's turn the mod denies main-loop tool calls that Claude does
   not mark read-only. Subagent tool calls are not gated. The ping is sent as the plugin, not as the user, so the model does not read
@@ -201,7 +203,7 @@ unanswered question, a merged PR still listed as a draft.
 On `agy` the reminder offers `compact-now` only when the session runs in a herdr terminal or
 tmux pane Meridian can verify as its own: `agy` has no hook reply or tool that compacts, so
 Meridian types `/compact` into that terminal, and only into an empty prompt box
-([compaction](../harnesses/agy.md#compaction-direction)). Pi's idle extension
+([compaction](../harnesses/agy.md#compacting-from-the-state-reminder)). Pi's idle extension
 could carry the reminder but does not.
 
 ## OpenCode 2.x sensor
