@@ -46,7 +46,7 @@ PATH stays in use because a login shell may not find OpenCode.
 
 ### Reading another session's context
 
-A plain session reference is read on the machine in front of its ID, even when the command itself runs elsewhere. The same context reader resolves a local ID with `locate()` or asks the named machine for that same context; it returns the session's machine, kind, project and work-item facts without exposing its transcript. This keeps commands such as `spawn --from` and `inbox offer` from maintaining separate local and remote lookup paths. A bare ID always means the command's machine; it is never searched across peers, since machine-local counters can collide. A request sent from another machine may make this one read to a third machine, but cannot forward an action or make a further hop.
+A plain session reference is read on the machine in front of its ID, even when the command itself runs elsewhere. The same context reader resolves a local ID with `locate()` or asks the named machine for that same context; it returns the session's machine, kind, project, work-item facts and the launch settings chosen for it ([inheritance](launch/continue-and-fork.md#a-new-session-inherits-what-the-source-chose)), without exposing its transcript. This keeps commands such as `spawn --from` and `inbox offer` from maintaining separate local and remote lookup paths. A bare ID always means the command's machine; it is never searched across peers, since machine-local counters can collide. A request sent from another machine may make this one read to a third machine, but cannot forward an action or make a further hop.
 
 ### Joining an inherited work item
 
