@@ -51,6 +51,8 @@ A side effect: a spawn into an unsynced checkout or a fresh worktree has the too
 
 **The tool is loaded eagerly.** `agy` loads MCP tools lazily, so without help the model doesn't see the tool and reaches for the shell or `BypassSandbox`. The user-wide entry sets `tools.meridian.eager = true`; with it the model lists the tool directly and uses it unprompted. `eager` does not change when a plugin's tools attach. The hook still names the lazy route (`call_mcp_tool`) as a fallback.
 
+**A tool result over about 10 KB is cut off.** Meridian output an `agy` agent reads through the tool has to fit, or say how to get the rest, in its first 10 KB. This is why `session log` pages at 8 KB with its navigation in the header ([`session log` reads by turns](../state/native-transcript-reads.md#session-log-reads-by-turns)).
+
 **A call dies at three minutes.** `agy`'s MCP client ends a tool call after 3m0s with `context deadline exceeded`. A wait through the tool yields a checkpoint before then, and an interactive lead doesn't wait at all: it launches with `--bg`, ends its turn and is woken when a child finishes (below).
 
 ## Custom agents and billing
