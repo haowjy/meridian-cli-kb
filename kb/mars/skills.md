@@ -4,7 +4,11 @@
 
 ## Discovery and loading are separate axes
 
-`model-invocable` controls whether a model can discover a skill, and `user-invocable` whether a human can start it; neither decides whether a profile loads it. A profile can therefore load a role-specific skill without advertising it to every model. A non-invocable skill listed as available can be named but may not be loadable through the harness's own discovery, and a harness's native skill list can omit a loaded skill, which is why loaded skills are delivered through composition.
+`model-invocable` controls whether a model can discover a skill, and `user-invocable` whether a human can start it; neither decides whether a profile loads it. So an author marks a role-specific skill `model-invocable: false` and lists it in the Agents that should have it.
+
+A harness gets in the way: it has one skill list for all its Agents, so a skill hidden there can't be loaded by the Agent that lists it either (Claude Code drops it from a subagent's preload and says nothing). From Mars 0.51, a harness's copy leaves such a skill loadable while an Agent there lists it as available, or loads it and has its own file in that harness. The cost is that other Agents in that harness see it too. `.mars/` keeps the author's value, so Meridian Flow, whose skill lists are per Agent, honours it exactly.
+
+A user-level Agent never opens a project's skill this way: the copy's checksum is in the committed `mars.lock`, so one person's setup would change everyone's lock. The answer also ignores local edits and stray files for the same reason. The rule in full: [skill compilation](https://github.com/haowjy/mars-agents/blob/main/docs/config/skill-compilation.md#model-invocable).
 
 ## Variants are chosen by harness, once
 
@@ -12,4 +16,4 @@ A package can supply a harness-specific body while keeping the base skill's meta
 
 ## Lost fields
 
-Where a harness has no native equivalent for a field (Codex has no `user-invocable`), lowering records the loss. Skill-field losses print only under `--verbose`: a skill carries no tool or network restriction, so losing one changes who can start it but gives no target any access. This follows the lost-restriction invariant in meridian-cli's root `AGENTS.md`.
+Where a harness has no native equivalent for a field (Codex has no `user-invocable`), lowering records the loss. Most skill-field losses print only under `--verbose`, because they give a target no extra access. A `model-invocable: false` that OpenCode or Antigravity cannot express prints by default, since the model can still pick the skill. This follows the lost-restriction invariant in mars-agents' root `AGENTS.md`.
