@@ -12,7 +12,7 @@ A user-level Agent never opens a project's skill this way: the copy's checksum i
 
 ## Variants are chosen by harness, once
 
-A package can supply a harness-specific body while keeping the base skill's metadata. Selection is by harness, not model, so variants don't multiply with model aliases; model-specific selection wasn't built because no package needed it, and would belong in Mars rather than a Meridian resolver. Mars picks the body once for both native projection and the launch bundle, Meridian never picks again, and an exact continue reuses the recorded snapshot. Mars still indexes model-variant directories and warns about their layout without selecting them, which can suggest support that doesn't exist.
+A package can supply a harness-specific body while keeping the base skill's metadata. Selection is by harness, not model, so variants don't multiply with model aliases; text for one model goes in `append_instructions` instead ([launch bundle](launch-bundle.md#added-instructions)), which adds a few lines without a second body to maintain. Mars picks the body once for both native projection and the launch bundle, Meridian never picks again, and an exact continue reuses the recorded snapshot. Mars still indexes model-variant directories and warns about their layout without selecting them, which can suggest support that doesn't exist.
 
 ## Lost fields
 
