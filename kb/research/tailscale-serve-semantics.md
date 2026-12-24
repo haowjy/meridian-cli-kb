@@ -51,7 +51,10 @@ Never use:
   users routinely have unrelated serves (e.g. a personal 443 → 127.0.0.1:8321).
 
 Only ever remove paths you created. Track the slugs you own and tear those down
-individually; let TTL + lazy GC handle expiry.
+individually. The process behind a serve must end it at its deadline itself: a `--bg`
+route outlives its server, so leaving expiry to a later sweep kept public folders up.
+Hold the local port until the route is gone, or whatever binds it next is published.
+A port that some route forwards to is published even while nothing listens on it.
 
 ## Funnel prerequisites
 
