@@ -14,15 +14,25 @@ Hidden harness directories aren't discovered as package source by default: scann
 
 ## Current-package content
 
-Content of the project itself is selected under a synthetic self owner. `.mars-src` overrides matching definitions of a declared package; dependencies are renamed before self items overlay installed destinations, which keeps dependency names and references intact when an authored name differs from the installed one. Discovery picks the shallowest occupied convention layer, so generated non-hidden target content can become source on a later sync ([mars-agents #161](https://github.com/haowjy/mars-agents/issues/161)); plugin output is excluded through its sentinel so an earlier build can't shadow authored content.
+Content of the project itself is selected under a synthetic self owner. An item in `.mars-src` replaces a package's item of the same installed name, for that package's own agents too ([one name installs one item](#one-name-installs-one-item)). Renames written in `mars.toml` apply first, so a package item you renamed is not replaced. Discovery picks the shallowest occupied convention layer, so generated non-hidden target content can become source on a later sync ([mars-agents #161](https://github.com/haowjy/mars-agents/issues/161)); plugin output is excluded through its sentinel so an earlier build can't shadow authored content.
 
-## Collisions rename both
+## One name installs one item
 
-When two sources in the same layer (two project packages, say) provide an agent or skill with the same name, both are renamed. First-wins would make one package vanish depending on declaration order; an error would block legitimate combinations. A config reference to a renamed-away item warns rather than silently rewriting user configuration ([conflicts](https://github.com/haowjy/mars-agents/blob/main/docs/internals/conflicts.md)). Between layers there is no rename: the better layer wins (below).
+From Mars 0.54.0, which is not released yet, when several sources provide an item with the same name, Mars installs one under its plain name, leaves the others out and warns. Up to 0.53, it renamed both agents or skills when their sources were in the same layer (two project packages, say), to `planning__a` and `planning__b`.
+
+The [layer order](#one-layer-order) decides first. Inside a layer, the package nearest the project wins, then the one listed first in `mars.toml`, then the source name that sorts first. An agent that names `planning` gets the installed `planning`, whichever package either came from.
+
+- **Why not rename both:** it kept each package's agents on the skill they were written with, but nobody had chosen the new names. A project agent that named `planning` pointed at nothing ([mars-agents #143](https://github.com/haowjy/mars-agents/issues/143)), and a project's own `planning` never reached the packages' agents.
+- **Why not stop with an error:** a package update that adds a name another package already ships would block the sync.
+- **Why picking one is acceptable:** the choice follows an order the user controls in `mars.toml`, and the warning names the winner and the copy left out. `rename` in `mars.toml` still keeps both agents or skills.
+
+The cost is that a package's agent can run with another package's skill of the same name, written for something else. A package update can also change which copy is installed, when a package earlier in the order starts shipping the name.
+
+User guide: mars-agents `docs/packages.md`, "When two packages ship the same name". Mechanism, and the clashes that still fail: mars-agents `docs/internals/conflicts.md`, "Naming Collisions".
 
 ## One layer order
 
-Every kind of item (agents, skills, hooks, MCP servers) is ranked by one order, best first:
+Every kind of item (agents, skills, hooks, MCP servers) is ranked by one order of layers, best first:
 
 1. the project's own items: `.mars-src`, and agent files adopted in place (below);
 2. the user level's own items, `~/.mars/.mars-src`;
