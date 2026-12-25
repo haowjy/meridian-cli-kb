@@ -73,6 +73,12 @@ See [this discussion of the OpenAI statement](https://www.reddit.com/r/codex/com
 not independently reverified during this capture; the API options above were. Meridian's operational choice is
 [completion hold](../spawns/completion-hold.md).
 
+**Measured 25 December 2026, signed-in Codex 0.180.0 (`gpt-6.1-terra`, low):** 16 of 16
+conversations hit after idle gaps of 4, 10, 25, 35 and 60 minutes (four each from 25 up), and
+resuming in a new process read the same cache as a process kept open. Nothing past 60 minutes was
+run. Real history on this machine showed about 75% hits at 30 to 60 minutes, so this is a good
+night, not a guarantee.
+
 ## Antigravity
 
 Checked 2026-11-23 against `agy` 1.5.15, its changelog, the antigravity-cli issue tracker
@@ -117,6 +123,14 @@ as the warm call. `gemini-3.8-flash-low` missed completely on both (0 of ~57k ca
 prefix as its warm call), so its window lies somewhere between 53 seconds and 55 minutes. The
 65-minute Neon gap follows the 55-minute call, which would have refreshed the entry, so it is
 not one 120-minute wait; Neon's upper end is still unknown. One run each, on one account.
+
+**On 25 December it held about 10 minutes, not an hour.** Separate ~40k-token conversations
+on `agy` 1.6.4 with `gemini-4-neon-high`, each left idle once and resumed: hits 2 of 2 at 4
+minutes, 2 of 2 at 10, 1 of 4 at 25, 0 of 4 at 35 and 0 of 4 at 60. At 30 minutes, 2 of 3
+resumed conversations and 1 of 3 kept-open ones hit, so keeping `agy` open doesn't keep its
+cache. A miss reads nothing, and 5 of 56 calls within a minute of the last one also missed fully
+or partly. One account, one night, High only: Medium, which held in November, was not rerun.
+Plan on 10 minutes and treat the November figures as an older server state.
 
 Meridian reads the session's latest model from its transcript at each turn end and estimates
 60 minutes for Gemini models, 5 minutes for Claude models (Anthropic's cache) and 30 minutes
