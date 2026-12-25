@@ -18,17 +18,17 @@ Content of the project itself is selected under a synthetic self owner. An item 
 
 ## One name installs one item
 
-From Mars 0.54.0, which is not released yet, when several sources provide an item with the same name, Mars installs one under its plain name, leaves the others out and warns. Up to 0.53, it renamed both agents or skills when their sources were in the same layer (two project packages, say), to `planning__a` and `planning__b`.
+From Mars 0.54.0, which is not released yet, when several sources provide an item with the same name, Mars installs one under its plain name and leaves the others out. Up to 0.53, it renamed both agents or skills to `<name>__<package>` when their sources were in the same layer (two project packages, say).
 
-The [layer order](#one-layer-order) decides first. Inside a layer, the package nearest the project wins, then the one listed first in `mars.toml`, then the source name that sorts first. An agent that names `planning` gets the installed `planning`, whichever package either came from.
+The [layer order](#one-layer-order) decides first. Inside a layer, the package nearest the project wins (one in `mars.toml` before one that only another package depends on), then the one listed first in `mars.toml`, then the source name that sorts first. An agent whose `skills:` lists `planning` gets the installed `planning`, whichever packages the agent and the skill came from.
 
 - **Why not rename both:** it kept each package's agents on the skill they were written with, but nobody had chosen the new names. A project agent that named `planning` pointed at nothing ([mars-agents #143](https://github.com/haowjy/mars-agents/issues/143)), and a project's own `planning` never reached the packages' agents.
 - **Why not stop with an error:** a package update that adds a name another package already ships would block the sync.
-- **Why picking one is acceptable:** the choice follows an order the user controls in `mars.toml`, and the warning names the winner and the copy left out. `rename` in `mars.toml` still keeps both agents or skills.
+- **Why picking one is acceptable:** nothing is lost silently. The first sync that leaves out a different copy from the same layer warns, naming the winner and the copy left out. Between two packages in `mars.toml`, the user picks the winner by listing it first, or keeps both agents or skills with `rename`.
 
 The cost is that a package's agent can run with another package's skill of the same name, written for something else. A package update can also change which copy is installed, when a package earlier in the order starts shipping the name.
 
-User guide: mars-agents `docs/packages.md`, "When two packages ship the same name". Mechanism, and the clashes that still fail: mars-agents `docs/internals/conflicts.md`, "Naming Collisions".
+User guide: mars-agents `docs/packages.md`, "When two packages ship the same name". Mechanism, and the clashes that still fail: mars-agents `docs/internals/conflicts.md`, "Naming Collisions". A checkout older than 0.54.0 describes the renaming in both places.
 
 ## One layer order
 
@@ -40,7 +40,7 @@ Every kind of item (agents, skills, hooks, MCP servers) is ranked by one order o
 4. the project's packages;
 5. the user level's packages.
 
-There is one order because each extra rule had to be kept in step with the others. When the order covered agents only, it was enforced in five places (local-item replacement, the yield pass, path claims, launch lookup, and lock recording), each with exceptions to match the rest, and they drifted apart. The places in the order are deliberate product choices: the host above packages so that Meridian's built-in agents run by default even when a package ships the same names, and only the user's own items (not their installed packages) above the host. The accepted cost: a personal agent overrides a team's committed package of the same name in every project. There is no setting to reorder the layers. One fixed order is what lets a launch reuse sync's choice (below); `spawn.builtin_agents = false` takes Meridian's defaults out, and copying an agent into `~/.mars/.mars-src` puts it above them.
+There is one order because each extra rule had to be kept in step with the others. When the order covered agents only, it was enforced in five places (local-item replacement, the yield pass, path claims, launch lookup, and lock recording), each with exceptions to match the rest, and they drifted apart. The places in the order are deliberate product choices: the host above packages so that Meridian's built-in agents run by default even when a package ships the same names, and only the user's own items (not their installed packages) above the host. The accepted cost: a personal agent overrides a team's committed package of the same name in every project. There is no setting to reorder the layers. One fixed order is what lets a launch reuse sync's choice (below); `spawn.builtin_agents = false` in Meridian's config takes its [default subagents](built-in-agents.md#turning-the-defaults-off) out, and copying an agent into `~/.mars/.mars-src` puts it above them.
 
 While a host is present, names ending in `__<host>` (such as `*__meridian`) belong to it: the project's own item with such a name fails the sync, and a package's or the user level's is skipped with a warning (`reserved-host-suffix`). Mechanism: mars-agents `src/sync/AGENTS.md`.
 
