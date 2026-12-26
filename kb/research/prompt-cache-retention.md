@@ -132,11 +132,17 @@ cache. A miss reads nothing, and 5 of 56 calls within a minute of the last one a
 or partly. One account, one night, High only: Medium, which held in November, was not rerun.
 Plan on 10 minutes and treat the November figures as an older server state.
 
+**2026-12-20..26 audit across 567 real `agy` sessions (23,493 Gemini calls):** natural
+non-reminder cache hit rates stayed 87–90% through 20 minutes and ~79% through 30 minutes
+(human returns 86–99% through 30 minutes). The 600 s / `warn_minutes = 3` default triggered
+premature 7-minute `compact-now` compactions.
+
 Meridian reads the session's latest model from its transcript at each turn end and estimates
-60 minutes for Gemini models, 5 minutes for Claude models (Anthropic's cache) and 30 minutes
-otherwise; `[harness.agy.idle] ttl_seconds` overrides it for every model (meridian-cli
-`docs/harnesses.md`, "Idle notices and keepwarm"). The `gemini-3.8-flash-low` miss above is
-shorter than the Gemini estimate.
+30 minutes (1800 s) for Gemini models and 5 minutes (300 s) for everything else;
+`[harness.agy.idle] ttl_seconds` overrides it for every model (meridian-cli
+`docs/harnesses.md`, "Idle notices and keepwarm"). `agy` defaults `warn_minutes` to 5 (warning
+at 25 minutes on Gemini) and `compact_min_tokens` to 200,000. The `gemini-3.8-flash-low` miss
+above is shorter than the Gemini estimate.
 
 ## Anthropic retention, which OpenCode and Pi inherit
 

@@ -94,8 +94,9 @@ seconds for short retention and 3600 for long; OpenAI long retention and OpenAI 
 use an estimated 1800 seconds; unsupported providers and OpenAI short retention are
 unknown. OpenCode estimates 1800 seconds for OpenAI and leaves other providers unknown;
 signed-in Codex and Work retention is not established by that estimate. `agy` estimates
-from the model of the transcript's latest response: 3600 seconds for Gemini, 300 for
-Claude, 1800 otherwise ([agy idle notices](../harnesses/agy.md#idle-notices)). The estimates
+from the model of the transcript's latest response: 1800 seconds for Gemini and 300 for
+everything else ([agy idle notices](../harnesses/agy.md#idle-notices)). `agy` also defaults
+`warn_minutes` to 5 and `compact_min_tokens` to 200,000. The estimates
 are not backend guarantees, and detection by provider can't tell models apart, so an
 older model may get an estimate that is too long. A configured `ttl_seconds` wins over
 detection and over these defaults. The [retention research](../research/prompt-cache-retention.md) has the
