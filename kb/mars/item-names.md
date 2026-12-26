@@ -2,8 +2,6 @@
 
 Packages, the project, the user level and a host such as Meridian can all ship an item with the same name. Mars installs one of them, chosen by one order for agents, skills, hooks and MCP servers.
 
-This is how Mars 0.54.0 and later behave. Meridian pins the Mars it installs in meridian-cli `pyproject.toml`; while that pin is older, `meridian mars` still renames both agents or skills to `<name>__<package>` when two packages clash.
-
 User guide: mars-agents [`docs/packages.md`](https://github.com/haowjy/mars-agents/blob/main/docs/packages.md#when-two-packages-ship-the-same-name). Mechanism, and the clashes that still fail: mars-agents [`docs/internals/conflicts.md`](https://github.com/haowjy/mars-agents/blob/main/docs/internals/conflicts.md#naming-collisions).
 
 ## One name installs one item
@@ -40,9 +38,23 @@ While a host is present, names ending in `__<host>` (such as `*__meridian`) belo
 
 Mars stamps every target agent file it writes with `# managed by mars` (inside Markdown frontmatter, or line 1 of Codex TOML). An agent file without the stamp and without a lock record, in a target that `mars.toml` names, is the project's own: Mars adopts it in place as a top-ranked item, copies it into `.mars/` and the project's other targets, serves it to launches, and never moves or rewrites it. So a hand-written `.claude/agents/explorer.md` runs in both Claude and `meridian spawn`. The stamp, not a missing lock record, proves Mars wrote a file, because records get lost: `machine.lock` isn't committed, `.mars/` can be deleted, a clone starts without it, a sync can be killed. Judged by lock records alone, Mars's own files would then become project items it never updates. Files an older Mars wrote are stamped on the next sync; until then a file listed in Mars's block in `.git/info/exclude` also counts as Mars's.
 
+## Who can rename an item
+
+A `rename` in a `mars.toml` is the only thing that changes an installed name; Mars never makes one up. The project's own `rename` of an item wins, then that of the package nearest the project.
+
+A package can rename what it depends on, and the new name applies in every project that installs the package. Otherwise a package author who saw that a dependency's `planning` would clash couldn't settle it, and every project would have to. The cost is that a project can hold a name its owner didn't choose. `mars why` doesn't say which package chose it, because the lock doesn't record that.
+
+- **The user level can't rename a project's packages.** `mars.lock` is committed, and one person's `~/.mars` would change it for everyone.
+- **A package's bad `rename` is ignored, with a warning on every sync; the project's own stops the sync.** A package update could otherwise block the sync of a project that can't fix the package.
+- **A package gives a name to one item of a kind.** With two, its agents' references to that name would have two meanings, so the first `rename` in the file counts.
+- **Any folder is accepted, but only the name counts.** `custom/rev.md` installs as `agents/rev.md`, because harnesses look for agents only in their own folder. Mars accepts the entry because renames are meant to be flexible, and says on every sync that the folder isn't used.
+- **Only agents and skills can be renamed.** A `rename` of a hook or MCP server has no effect; `exclude` is the way to pick between two.
+
+Which names a package can't use, and how authors use this: mars-agents [`docs/publishing.md`](https://github.com/haowjy/mars-agents/blob/main/docs/publishing.md#rename-a-dependencys-skill-for-your-users).
+
 ## What a reference gets after a rename
 
-An agent that lists `planning` in `skills:` or `subagents:` gets the installed `planning`, whichever packages the agent and the item came from. Only a `rename` in `mars.toml` changes that. An agent from the renamed item's own package follows the rename. Any other agent keeps the plain name while something is installed under it, and follows the renamed copy only when nothing is. So renaming one package's `planning` to keep both copies doesn't move the project's own agents onto the renamed one.
+An agent that lists `planning` in `skills:` or `subagents:` gets the installed `planning`, whichever packages the agent and the item came from. Only a `rename` changes that. Two kinds of agent follow the item to its final name: those from the item's own package, and those whose package wrote a `rename` to the name they use, even when another `rename` of the item won. Any other agent keeps the plain name while something is installed under it, and follows the renamed copy only when nothing is. So renaming one package's `planning` to keep both copies doesn't move the project's own agents onto the renamed one.
 
 For the agents of the project and its packages, "installed" counts only what the project supplies, never what the user level or a host adds. `mars.lock` is committed and records each agent after its references are rewritten. If one person's `~/.mars` or a host could change that text, the lock would differ by machine and `mars sync --frozen` would fail for teammates.
 
@@ -50,7 +62,9 @@ For the agents of the project and its packages, "installed" counts only what the
 
 ## An agent's name is its filename
 
-`agents/foo.md` is `foo` in every harness, command and config key; Mars ignores `name:` in its frontmatter. If `name:` set the native filename, two agents with the same `name:` would overwrite each other's Claude or Codex file on every sync, and one agent could be `foo` to Meridian and `coder` in Claude. So `[agents.<name>]` tables and `[settings.meridian.fanout]` lists take the filename. Mars 0.53 and 0.54 name the native files differently where the two disagree, so a team upgrades together. Details: mars-agents [`docs/config/agent-profiles.md`](https://github.com/haowjy/mars-agents/blob/main/docs/config/agent-profiles.md#name).
+`agents/foo.md` is `foo` in every harness, command and config key; Mars ignores `name:` in its frontmatter. If `name:` set the native filename, two agents with the same `name:` would overwrite each other's Claude or Codex file on every sync, and one agent could be `foo` to Meridian and `coder` in Claude. So `[agents.<name>]` tables and `[settings.meridian.fanout]` lists take the filename.
+
+Meridian launches and records an agent under its filename for the same reason: Mars names the native files that way, so a differing `name:` would launch an agent the harness doesn't have. `name:` isn't kept as an alias, because Mars doesn't resolve it. Details: mars-agents [`docs/config/agent-profiles.md`](https://github.com/haowjy/mars-agents/blob/main/docs/config/agent-profiles.md#name).
 
 ## Leaving out an MCP server
 
@@ -60,6 +74,6 @@ For the agents of the project and its packages, "installed" counts only what the
 
 When a host's item or the user's own `~/.mars/.mars-src` item wins over a project package's, `machine.lock` records the winner, and `mars.lock` still records the package's item, with only its `.mars/` output. The second record looks redundant, but without it `mars sync --frozen` fails on a machine that doesn't have the host: that machine installs the package's item and finds no record of it.
 
-`mars.lock` leaves out the package's files in harness directories, because this machine never wrote them. Filling them in would mean generating every harness's files a second time just for the lock. So `mars.lock` still differs between a machine with the host and one without, and `mars sync --frozen` can pass and yet rewrite it ([mars-agents #645](https://github.com/haowjy/mars-agents/issues/645)).
+`mars.lock` leaves out the package's files in harness directories, because this machine never wrote them. Filling them in would mean generating every harness's files a second time just for the lock. So `mars.lock` still differs between a machine with the host and one without, and `mars sync --frozen` can pass and yet rewrite it. A project item renamed to end in a host's `__<host>` suffix also makes the lock depend on the host, and there `--frozen` fails on the machine that has it ([mars-agents #645](https://github.com/haowjy/mars-agents/issues/645)).
 
 Related: [package management](package-management.md), [built-in agents](built-in-agents.md), [skills](skills.md).
