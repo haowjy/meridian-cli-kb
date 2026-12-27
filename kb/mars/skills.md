@@ -1,6 +1,6 @@
 # Skills
 
-`skills.load` gives an agent a skill from its first turn; `skills.available` points it at a skill it can load later. Mars lowers a portable skill schema to each harness ([skill compilation](https://github.com/haowjy/mars-agents/blob/main/docs/config/skill-compilation.md)); Meridian composes the loaded skills into the prompt on every harness. Delivery rules: the source checkout's `src/meridian/lib/launch/.context/CONTEXT.md`.
+`skills.load` gives an agent a skill from its first turn; `skills.available` points it at a skill it can load later. Mars lowers a portable skill schema to each harness ([skill compilation](https://github.com/haowjy/mars-agents/blob/main/docs/config/skill-compilation.md)); Meridian composes the loaded skills into the prompt on every harness. Delivery rules: meridian-cli `src/meridian/lib/launch/.context/CONTEXT.md`.
 
 ## Discovery and loading are separate axes
 
@@ -12,7 +12,7 @@ A user-level Agent never opens a project's skill this way: the copy's checksum i
 
 ## Variants are chosen by harness, once
 
-A package can supply a harness-specific body while keeping the base skill's metadata. Selection is by harness, not model, so variants don't multiply with model aliases; text for one model goes in `append_instructions` instead ([launch bundle](launch-bundle.md#added-instructions)), which adds a few lines without a second body to maintain. Mars picks the body once for both native projection and the launch bundle, Meridian never picks again, and an exact continue reuses the recorded snapshot. A variant whose frontmatter can't be read is never installed as it is, because that replaced the whole skill file and lost the base's `model-invocable: false`. In the project's own skill it stops the sync, since the author can fix it; in a dependency it is a warning and the harness gets the base text. Falling back to the last good install instead would need saved state and has no answer on a first install.
+A package can supply a harness-specific body while keeping the base skill's metadata. Selection is by harness, not model, so variants don't multiply with model aliases; text for one model goes in `append_instructions` instead ([launch bundle](launch-bundle.md#added-instructions)), which adds a few lines without a second body to maintain. Mars picks the body once for both native projection and the launch bundle, Meridian never picks again, and an exact continue reuses the recorded snapshot. A variant whose frontmatter can't be read is never installed as it is, because it would replace the whole skill file and lose the base's restrictions, such as `model-invocable: false`. In the project's own skill it stops the sync, since the author can fix it; in a dependency it is a warning and the harness gets the base text. Falling back to the last good install instead would need saved state and has no answer on a first install.
 
 Mars still indexes model-variant directories and warns about their layout without selecting them, which can suggest support that doesn't exist.
 

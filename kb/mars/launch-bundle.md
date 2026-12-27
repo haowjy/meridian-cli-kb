@@ -1,6 +1,6 @@
 # Launch bundle
 
-Mars resolves package content, routing and portable tool policy into a launch bundle; Meridian applies the returned policy and composes its own prompt from the selected profile, loaded skills and per-run context. Mars owns capability-to-native tool names; Meridian owns harness permission mechanisms ([tool permissions](../permissions/tool-permissions.md)). Field handling: the source checkout's `src/meridian/lib/launch/bundle_adapter.py` and `docs/reference/agent-profile.md`.
+Mars resolves package content, routing and portable tool policy into a launch bundle; Meridian applies the returned policy and composes its own prompt from the selected profile, loaded skills and per-run context. Mars owns capability-to-native tool names; Meridian owns harness permission mechanisms ([tool permissions](../permissions/tool-permissions.md)). Field handling: meridian-cli `src/meridian/lib/launch/bundle_adapter.py` and `docs/reference/agent-profile.md`.
 
 ## Every field is applied, reported or deliberately unread
 
@@ -8,15 +8,15 @@ A silently dropped field makes a profile look like it works when it doesn't. So 
 
 ## One set of types, one version
 
-A launcher written in Rust reads the bundle with `mars_schema::launch_bundle::read`, whose types are the ones Mars prints. A launcher that copies the structs by hand drops any field its copy lacks without a word: one such copy had no `append_instructions`, so its agents would have run without instructions their config asks for. It exists for the [Rust rewrite](../codebase/rust-rewrite.md) of Meridian; the Python Meridian reads the JSON itself.
+A launcher written in Rust reads the bundle with `mars_schema::launch_bundle::read`, in the mars-agents crate `crates/mars-schema`, whose types are the ones Mars prints. A launcher that copies the structs by hand drops any field its copy lacks without a word: without `append_instructions`, for example, agents run without instructions their config asks for. The function is for launchers such as the [Rust rewrite](../codebase/rust-rewrite.md) of Meridian; the Python Meridian reads the JSON itself.
 
-The bundle's `version` rises only when an older launcher would get the launch wrong or couldn't read the bundle, such as a new restriction it would ignore. Meridian and `read` each accept a single version, so every rise stops launches until the launcher is updated; a rise for an informative field would cost that for nothing. The cases: mars-agents [`docs/cli/json-output.md`](https://github.com/haowjy/mars-agents/blob/main/docs/cli/json-output.md) and the comment on `LAUNCH_BUNDLE_VERSION`.
+The bundle's `version` rises only when an older launcher would get the launch wrong or couldn't read the bundle, such as a new restriction it would ignore. Python Meridian and `launch_bundle::read` each accept a single version, so every rise stops launches until the launcher is updated; a rise for an informative field would cost that for nothing. The cases: mars-agents [`docs/cli/json-output.md`](https://github.com/haowjy/mars-agents/blob/main/docs/cli/json-output.md) and the comment on `LAUNCH_BUNDLE_VERSION`.
 
 ## Added instructions
 
-`append_instructions` is text a person or package adds to the prompt for every run, a model, an agent, or an agent on one model. Mars works out which texts apply, in the shared schema crate, so Meridian Flow gets the same answer through WASM; Meridian only places them. How to set it: `docs/reference/agent-profile.md`, "Your own instructions".
+`append_instructions` is text a person or package adds to the prompt for every run, a model, an agent, or an agent on one model. Mars works out which texts apply, in the shared schema crate, so Meridian Flow gets the same answer through WASM; Meridian only places them. How to set it: meridian-cli `docs/reference/agent-profile.md`, "Your own instructions".
 
-- **Text and permissions share one match.** An agent's text for a model is matched by the same rules as its approval and sandbox ([which settings a launch takes](model-resolution.md#one-model-has-one-set-of-settings)), so changing how text is matched also changes what an agent may do. Separate matches for text each let a run take another alias's looser permissions. Compare launch bundles with the last release when changing it.
+- **Text and permissions share one match.** An agent's text for a model is matched by the same rules as its approval and sandbox ([which settings a launch takes](model-resolution.md#one-model-has-one-set-of-settings)), so changing how text is matched also changes what an agent may do. Matching text separately let a launch by one alias take another alias's looser permissions. Before releasing a change to the match, compare the launch bundles it gives with the last release's.
 - **A model alias's own text follows the model that runs,** by alias or full ID, since it grants nothing. A launch that names a provider gets it only from aliases that fit that provider.
 - **A changed text must be sent to a resumed Codex thread.** Codex ignores new `developerInstructions` on resume and fork until it compacts. How Meridian tracks what the thread holds: `src/meridian/lib/harness/.context/codex-managed-primary.md`.
 
