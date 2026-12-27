@@ -18,6 +18,15 @@ One canonical model can need different native IDs: provider-qualified for OpenCo
 
 With no managed model the harness picks its default, and a stronger harness override can clear an incompatible model. Older snapshots record absence as an empty string; a placeholder token would instead be sent to the harness as an override.
 
+## One model has one set of settings
+
+An agent's `models` entries and `match = { alias = ... }` rules apply when the model is launched by its full ID, not only by the alias they name. Otherwise an agent limited to `read-only` on a model loses that limit when someone types the ID, and nothing says so. The rules in full: mars-agents [`docs/config/schema-v1.md`](https://github.com/haowjy/mars-agents/blob/main/docs/config/schema-v1.md#model-policies), "Model policies".
+
+- **Looser settings apply too.** An agent behaves the same whichever name its model is launched by. The cost is that a launch by ID can get more access than the agent's own settings give.
+- **Several aliases of one model follow the usual rule order.** A looser entry for an alias can therefore win over a stricter one for the ID that comes after it. Applying neither alias's settings and warning was tried: it dropped a `read-only` restriction because a second alias existed, even one that set nothing.
+- **A launch by an alias takes that alias's settings and those written for the ID,** never those written for another alias of the same model, so two aliases can give one model different permissions.
+- **A rule that names a provider applies only at that provider; one that names none applies at any.** When the launch names no provider, Mars compares such a rule with the model's known providers, so a restriction written as `openai/...` isn't skipped because the launch left out the prefix.
+
 ## Policies and fallback
 
 Model and harness selection decide where a launch runs; execution policy decides how. Project-wide operational settings load from configuration files, while per-launch policy resolves separately for each launch (ladder: meridian-cli `src/meridian/lib/config/AGENTS.md` and `docs/reference/configuration.md`, "Mars-owned config"). Model policies refine execution settings for a matched model. A matching profile model-policy rule beats the profile's top-level value, or a top-level effort would disable the profile's own per-model rules; overlay scalars sit above both, and CLI and environment overrides beat all of them. Project-specific agent policy belongs in Mars overlays, not in generated agent files, which the next package update replaces. An empty overlay doesn't erase profile rules.

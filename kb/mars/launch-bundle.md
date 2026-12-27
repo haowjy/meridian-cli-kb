@@ -6,12 +6,18 @@ Mars resolves package content, routing and portable tool policy into a launch bu
 
 A silently dropped field makes a profile look like it works when it doesn't. So each bundle field is applied, reported as unsupported, or left unread with a stated reason in `bundle_adapter.py`. The bundle's precomposed prompt and scaffold slots are deliberately unread so there is one instruction surface; per-run prompt files stay with Meridian.
 
+## One set of types, one version
+
+A launcher written in Rust reads the bundle with `mars_schema::launch_bundle::read`, whose types are the ones Mars prints. A launcher that copies the structs by hand drops any field its copy lacks without a word: one such copy had no `append_instructions`, so its agents would have run without instructions their config asks for. It exists for the [Rust rewrite](../codebase/rust-rewrite.md) of Meridian; the Python Meridian reads the JSON itself.
+
+The bundle's `version` rises only when an older launcher would get the launch wrong or couldn't read the bundle, such as a new restriction it would ignore. Meridian and `read` each accept a single version, so every rise stops launches until the launcher is updated; a rise for an informative field would cost that for nothing. The cases: mars-agents [`docs/cli/json-output.md`](https://github.com/haowjy/mars-agents/blob/main/docs/cli/json-output.md) and the comment on `LAUNCH_BUNDLE_VERSION`.
+
 ## Added instructions
 
 `append_instructions` is text a person or package adds to the prompt for every run, a model, an agent, or an agent on one model. Mars works out which texts apply, in the shared schema crate, so Meridian Flow gets the same answer through WASM; Meridian only places them. How to set it: `docs/reference/agent-profile.md`, "Your own instructions".
 
-- **Matching text to a model shares one path with approval and sandbox.** Three attempts at a cleverer match for text (by resolved model, one entry per file, one name per run) each let a run take another alias's looser permissions. So an agent's entry named by alias applies only when that alias is launched, though a full model ID names the same model; the gap is mars-agents #615. A change there needs its launch bundles compared with the last release.
-- **A model alias's own text follows the model that runs,** by alias or full ID, since it grants nothing.
+- **Text and permissions share one match.** An agent's text for a model is matched by the same rules as its approval and sandbox ([which settings a launch takes](model-resolution.md#one-model-has-one-set-of-settings)), so changing how text is matched also changes what an agent may do. Separate matches for text each let a run take another alias's looser permissions. Compare launch bundles with the last release when changing it.
+- **A model alias's own text follows the model that runs,** by alias or full ID, since it grants nothing. A launch that names a provider gets it only from aliases that fit that provider.
 - **A changed text must be sent to a resumed Codex thread.** Codex ignores new `developerInstructions` on resume and fork until it compacts. How Meridian tracks what the thread holds: `src/meridian/lib/harness/.context/codex-managed-primary.md`.
 
 ## `harness-overrides` passes native config through

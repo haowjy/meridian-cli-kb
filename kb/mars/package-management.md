@@ -46,9 +46,13 @@ Sync doesn't ask git what it tracks. An earlier design withheld personal content
 
 One case is still kept out: a user-level or host remote MCP server whose `headers` hold a literal value is skipped with an `mcp-literal-header` warning, because writing it would put a personal credential into a file inside the repository. `{ from = "env", var = "VAR" }` installs normally. The skip runs before ranking, so a skipped server never displaces a project package's server of the same name.
 
+## A sync that couldn't write fails
+
+A write or removal that fails is an error, and the command exits 3; input Mars can't use stops a sync before it writes anything, with exit 2. A failed write used to be a warning with exit 0, so CI and scripts carried on with agents or restrictions missing. One target's failure doesn't stop the others, and the lock is still written: what did install works and is recorded, and the next sync retries only the rest. A file Mars chose to leave alone, such as the user's own or an edited copy, is still a warning, because the sync did what it should. Meridian launches anyway when its sync before a launch fails, on what is installed. Exit codes and JSON: mars-agents [`docs/cli/commands.md`](https://github.com/haowjy/mars-agents/blob/main/docs/cli/commands.md) and [`docs/cli/json-output.md`](https://github.com/haowjy/mars-agents/blob/main/docs/cli/json-output.md).
+
 ## Warnings say what the user loses
 
-A problem is a `Warning` when installed behaviour does less than the package declares, or when the user can act on it; otherwise it is `Info`, printed only by `--verbose`, `mars check` and `mars validate`. A loss is reported once, by the sync that makes its lock record new or different, so an unchanged sync is silent. Letting the item's owner set the level hid real losses in dependencies, such as a public package's hook that installed nowhere: the person running agents gets the behaviour, whoever wrote the item. Rule and mechanism: mars-agents `AGENTS.md`, "Errors and Warnings".
+When nothing failed, a problem is a `Warning` when installed behaviour does less than the package declares, or when the user can act on it; otherwise it is `Info`, printed only by `--verbose`, `mars check` and `mars validate`. A loss is reported once, by the sync that makes its lock record new or different, so an unchanged sync is silent. Letting the item's owner set the level hid real losses in dependencies, such as a public package's hook that installed nowhere: the person running agents gets the behaviour, whoever wrote the item. Rule and mechanism: mars-agents `AGENTS.md`, "Errors and Warnings".
 
 ## Plugins carry the whole resolved graph
 
