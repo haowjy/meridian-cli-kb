@@ -22,6 +22,7 @@ With no managed model the harness picks its default, and a stronger harness over
 
 An agent's `models` entries and `match = { alias = ... }` rules apply when the model is launched by its full ID, not only by the alias they name. Otherwise an agent limited to `read-only` on a model loses that limit when someone types the ID, and nothing says so. The rules in full: mars-agents [`docs/config/schema-v1.md`](https://github.com/haowjy/mars-agents/blob/main/docs/config/schema-v1.md#model-policies), "Model policies".
 
+- **What the alias itself sets applies too:** `default_effort`, compaction and `harness`, each from the first alias by name that sets it. The cost is that a launch by ID can move to another harness, and so to another provider's bill. That harness is only tried first: it never changes which model a fallback picks.
 - **Looser settings apply too.** An agent behaves the same whichever name its model is launched by. The cost is that a launch by ID can get more access than the agent's own settings give.
 - **Several aliases of one model follow the usual rule order.** A looser entry for an alias can therefore win over a stricter one for the ID that comes after it. Applying neither alias's settings, with a warning, would be worse: a `read-only` restriction would disappear because a second alias of the model exists, even one that sets nothing.
 - **A launch by an alias takes that alias's settings and those written for the ID,** never those written for another alias of the same model, so two aliases can give one model different permissions.
