@@ -6,6 +6,16 @@ See the source checkout's `tests/AGENTS.md` and `tests/.context/CONTEXT.md` for 
 
 A race test is evidence only if it fails against plausible broken interleavings. A free-running lock/read test missed one broken order in 20 runs; explicitly coordinating the interleaving made the failure reproducible. Use a controlled seam when the race window is too small to hit reliably.
 
+## Stateful simulation finds protocol-ordering bugs code review misses
+
+When an adapter reconciles a lost connection across separate event and reply channels (OpenCode's HTTP+SSE recovery, Codex's shared-thread WebSocket reconnect), hand-written tests and code reviews find broken event orders one at a time. A stateful property test against a simulated server — generating random server actions, out-of-order event and reply arrivals, disconnects, clock regressions, interrupts and permission answers — finds whole classes of ordering bugs automatically.
+
+- **Check invariants after every step, not only once quiet.** End-of-run comparisons miss transient lies such as reporting a session idle while a background job's result is still crossing into its follow-up execution.
+- **Keep the simulation faithful to real server quirks.** Every newly discovered server behavior (global forms independent of a parent execution, backward wall-clock steps in timestamp-prefixed IDs, HTTP 400 rejections) belongs in the simulator first so the test reproduces it.
+- **Prove every guard by removing it.** If deleting a recovery rule causes no failure at high case counts, either the rule is needless or the simulator does not exercise the order it guards against.
+
+How `meridian-engine` runs these (`tests/recovery/`): the source checkout's `crates/meridian-engine/AGENTS.md`.
+
 ## Cold index builds inside a test deadline: a flake class
 
 Cold index construction once consumed a descendant query's two-second deadline, producing unknown instead of blocked. Build before starting the query deadline; some tests also warm the index to keep setup out of their own wall-clock bounds. See [portable history](../state/portable-history.md#indexes).
