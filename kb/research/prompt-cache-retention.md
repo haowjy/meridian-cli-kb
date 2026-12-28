@@ -191,6 +191,19 @@ That depends on how the harness builds the request, not on the provider.
 
 OpenCode 1.x and 2.x store compactions in different tables (`message` versus `session_message`). Pi’s in-context compaction is tracked at [pi#10577](https://github.com/earendil-works/pi/pull/10577).
 
+## Does a fork read the parent's cache?
+
+Probed 2026-12-27 on Linux (Claude Code 2.1.358, Codex 0.180.0, OpenCode 2.6.7, Pi 1.11.0, `agy` 1.6.4, Grok 1.0.104) by comparing a fork's first model call against a plain resume of the same warm parent.
+
+| Harness | Fork mechanism | First-turn cache | Why |
+|---|---|---|---|
+| Claude Code | `--resume <id> --fork-session` | **hit** (whole parent, including mid-tool-call forks) | Replays the conversation's recorded prompt snapshot (`--system-prompt-snapshot`, default on) and appends changes (cwd, effort, deferred MCP tools, date) at the end; only disabling the snapshot or changing the tool list with `ENABLE_TOOL_SEARCH=false` misses |
+| OpenCode 2.6.7 | `POST /api/session/:id/fork` (and `opencode acp` `session/fork`) | **hit** (matches resume) | Copies history with the same prefix; no per-session cache key splits it |
+| Codex 0.180.0 | `thread/fork` (saved) | **miss** (12 of 12; at most system/tools prefix) | Sends the new thread ID as `prompt_cache_key`, `session-id` and `thread-id`. Rewriting all three to the parent's ID in a proxy hit the cache. Ephemeral forks (`ephemeral: true`) reuse the parent's key and hit, but are not saved or resumable |
+| Pi 1.11.0 | `--fork` / RPC `clone` / `fork` | **hit** on DeepSeek; new cache key on `openai-responses` | DeepSeek caches by prefix; Pi's `openai-responses` adapter sets `prompt_cache_key` to the new session ID (OpenAI hit rate not measured live) |
+| Antigravity (`agy` 1.6.4) | `agy acp` `session/fork`, TUI `/fork` | **miss** (0 cached on first call; hits from second call) | Cause not established |
+| Grok 1.0.104 | ACP `_x.ai/session/fork` | **partial/cold miss** (much lower than resume) | Cause not established |
+
 ## Pi cache warming
 
 Pi 0.86.0 added cost-aware prompt-cache warming (`cacheWarming`: `off`,
