@@ -57,15 +57,9 @@ does.
 
 ## Model and effort
 
-- v2 ignores an agent's `model`. A request uses the session's model, then the
-  top-level config `model`.
-- v2 parses `provider/model#variant` and agent `model.variant`. On 2.0.29, provider
-  requests carried no variant or reasoning field. On 2.6.7, `variant` on
-  `model: {providerID, id, variant}` (session create or `POST /api/session/{id}/model`)
-  is applied and reported on `session.step.started`.
-- Session create and `POST /api/session/{id}/model` take `{model: {providerID, id, variant}}`;
-  `POST /api/session/{id}/prompt` ignores a `model` field in 2.6.7 (2.0.29 took
-  `{model: {modelID, providerID}}`).
+- v2 ignores an agent's `model`. A request uses the session's model, and falls back to the top-level config `model` when the session has none.
+- v2 accepts `provider/model#variant` on `opencode run --model` and `model.variant` in an agent config. On 2.0.29, no variant or reasoning field reached the provider; on 2.6.7, `variant` on `model: {providerID, id, variant}` (session create or `POST /api/session/{id}/model`) is applied and reported on `session.step.started`.
+- `POST /api/session` (session create) and `POST /api/session/{id}/model` take `{model: {providerID, id, variant}}`. `POST /api/session/{id}/prompt` ignores `model` in 2.6.7; in 2.0.29 that endpoint took `{model: {modelID, providerID}}`.
 
 ## v2 CLI surfaces
 
@@ -80,10 +74,10 @@ does.
 - `opencode run` takes `--model provider/model#variant` and `--agent`.
 - The v2 TUI submits `--prompt` on `--session`; the v1 TUI does not.
 
-## Permissions and session instructions (updated 2.6.7)
+## Permissions and session instructions
 
-- v2 effective permissions merge agent and session rules: a session rule overrides both an agent `deny` (2.0.29) and the user's own config `deny` rules (2.6.7). Passing session `permissions` can therefore widen what the user denied; a lockdown uses a policy in `OPENCODE_CONFIG_CONTENT` instead. An agent `deny` removes the tool from the catalog.
-- In 2.6.7, `PUT /api/experimental/session/{id}/instructions/entries/{key}` stores a session instruction entry that persists across resumes, forks and bare-CLI runs, unlike a config agent, which is missing outside Meridian.
+- In v2, a session's `permissions` field overrides `deny` rules from both the agent config (2.0.29) and the user's own config (2.6.7). Passing session `permissions` can therefore widen what the user denied; a lockdown (where the host decides every permission and overrides user settings that let the CLI approve) uses a top-level policy in `OPENCODE_CONFIG_CONTENT` instead. An agent `deny` removes the tool from the catalog.
+- In 2.6.7, `PUT /api/experimental/session/{id}/instructions/entries/{key}` stores a session instruction entry that persists across resumes, forks and bare-CLI runs, unlike a config agent, whose reserved name is absent when the bare CLI runs without Meridian's `OPENCODE_CONFIG_CONTENT`.
 
 ## Sources
 
