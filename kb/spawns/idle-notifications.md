@@ -213,13 +213,13 @@ Re-reading a small conversation at full price costs little, so Meridian skips ke
 - **Separate from `compact_min_tokens`.** `compact_min_tokens` says when a compaction is worth a turn; `min_warm_tokens` says when a cache is worth keeping. Reusing one setting would tie the two together: `agy`'s 200,000 compaction threshold would turn off keepwarm for active 150k sessions.
 - **Default 100,000.** In measured Claude transcripts, sessions restarted at 49k–72k tokens after compaction, so a lower default (75k–80k) stops applying a few turns after compaction.
 - **Skipped, not ended.** Skipping a small session's prompt leaves the reminder owed and the ping slot unspent, so if the session grows past `min_warm_tokens` on a later turn, it gets its prompts instead of staying silent for the rest of the stretch. Because only core knows whether the size matters, the Claude mod asks core even past the deadline instead of ending prompts itself.
-- **Read on demand, never stored in `IdleState`.** Each harness adapter reads the latest context size from its own store (`read_context_tokens`). Storing the size in `IdleState` would miss a compaction and break older builds, which reject unknown fields in `IdleState`.
+- **Read on demand, never stored in `IdleState`.** Each harness adapter reads the latest context size from its own store through `read_context_tokens`. Storing the size in the persisted idle-state record (`IdleState`) would miss a compaction and break older builds, which reject unknown fields in `IdleState`.
 - **Unknown counts as large.** Treating an unknown size as small would re-read a large conversation unasked.
 
 Right after a compaction, before the next response arrives, harnesses differ in what they record:
 
-- **Claude:** `compact_boundary` records `compactMetadata.postTokens`, which runs about 2.5× below what the next response reads (in 394 compactions, 134 fell under 100,000 while the next response read 100,000 or more). Multiplying `postTokens` by 2.5 placed 384 of the 394 on the same side of 100,000 as the next response, avoiding both the low raw count and holding freshly compacted sessions until their next turn.
-- **Codex:** writes its own post-compaction estimate in `token_count` (`total_tokens`).
+- **Claude:** its `compact_boundary` transcript entry records `compactMetadata.postTokens`, which runs about 2.5× below what the next response reads (in 394 compactions, 134 fell under 100,000 while the next response read 100,000 or more). Multiplying `postTokens` by 2.5 placed 384 of the 394 on the same side of 100,000 as the next response, avoiding both the low raw count and treating freshly compacted sessions as unknown until their next turn.
+- **Codex:** writes its own post-compaction estimate in its rollout's `token_count` (`total_tokens`).
 - **OpenCode 2.x, Pi, `agy`:** record no post-compaction size until the next response, so the session counts as unknown until then. OpenCode 1.x records no context size at all.
 
 ## OpenCode 2.x sensor
