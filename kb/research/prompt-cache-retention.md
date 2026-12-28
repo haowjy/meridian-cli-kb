@@ -197,12 +197,12 @@ Probed 2026-12-27 on Linux (Claude Code 2.1.358, Codex 0.180.0, OpenCode 2.6.7, 
 
 | Harness | Fork mechanism | First-turn cache | Why |
 |---|---|---|---|
-| Claude Code | `--resume <id> --fork-session` | **hit** (whole parent, including mid-tool-call forks) | Replays the conversation's recorded prompt snapshot (`--system-prompt-snapshot`, default on) and appends changes (cwd, effort, deferred MCP tools, date) at the end; only disabling the snapshot or changing the tool list with `ENABLE_TOOL_SEARCH=false` misses |
-| OpenCode 2.6.7 | `POST /api/session/:id/fork` (and `opencode acp` `session/fork`) | **hit** (matches resume) | Copies history with the same prefix; no per-session cache key splits it |
-| Codex 0.180.0 | `thread/fork` (saved) | **miss** (12 of 12; at most system/tools prefix) | Sends the new thread ID as `prompt_cache_key`, `session-id` and `thread-id`. Rewriting all three to the parent's ID in a proxy hit the cache. Ephemeral forks (`ephemeral: true`) reuse the parent's key and hit, but are not saved or resumable |
-| Pi 1.11.0 | `--fork` / RPC `clone` / `fork` | **hit** on DeepSeek; new cache key on `openai-responses` | DeepSeek caches by prefix; Pi's `openai-responses` adapter sets `prompt_cache_key` to the new session ID (OpenAI hit rate not measured live) |
-| Antigravity (`agy` 1.6.4) | `agy acp` `session/fork`, TUI `/fork` | **miss** (0 cached on first call; hits from second call) | Cause not established |
-| Grok 1.0.104 | ACP `_x.ai/session/fork` | **partial/cold miss** (much lower than resume) | Cause not established |
+| Claude Code | `--resume <id> --fork-session` | **cache hit** (whole parent, including mid-tool-call forks) | Replays the conversation's recorded prompt snapshot (`--system-prompt-snapshot`, default on) and appends changes (cwd, effort, deferred MCP tools, date) at the end; a cache miss occurs only when the snapshot is disabled or the tool list changes (for example with `ENABLE_TOOL_SEARCH=false`) |
+| OpenCode 2.6.7 | `POST /api/session/:id/fork` (and `opencode acp` `session/fork`) | **cache hit** (matches resume) | Copies history with the same prefix; no per-session cache key splits it |
+| Codex 0.180.0 | `thread/fork` (saved) | **cache miss** in all 12 probes (at most the system and tool prefix was cached) | Sends the new thread ID as `prompt_cache_key`, `session-id` and `thread-id`. A local proxy that rewrote all three fields to the parent's ID produced a cache hit. Ephemeral forks (`ephemeral: true`) reuse the parent's key and get a cache hit, but are not saved or resumable |
+| Pi 1.11.0 | `--fork` / RPC `clone` / `fork` | **cache hit** on DeepSeek; new cache key on `openai-responses` | DeepSeek caches by prefix; Pi's `openai-responses` adapter sets `prompt_cache_key` to the new session ID (OpenAI hit rate not measured live) |
+| Antigravity (`agy` 1.6.4) | `agy acp` `session/fork`, TUI `/fork` | **cache miss** (0 cached on first call; cache hit from second call) | Cause not established |
+| Grok 1.0.104 | ACP `_x.ai/session/fork` | **partial miss** (median 10,240 cached vs 21,376 on resume; 11,497 uncached vs 113) | Cause not established |
 
 ## Pi cache warming
 

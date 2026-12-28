@@ -32,23 +32,20 @@ subscribed client, the TUI shows its own prompt, and the first answer wins; the 
 client gets `serverRequest/resolved` and its prompt clears. Meridian must never
 auto-answer on a primary, or it would beat the human to it. The probe set `approvalsReviewer` to `"user"`; a default launch may behave differently.
 
-In 0.166.0, a TUI-typed `userMessage` carried a `clientId` and an
-injected message from another client had `clientId: null`. In 0.180.0, an injected message carries the sender's `clientUserMessageId` as its `clientId`, so a second client can identify its own messages and tell whose turn is running by the first `userMessage.clientId`. Codex does not deduplicate `clientUserMessageId`: sending the same ID twice creates two `userMessage` items in one turn, so a client must never resend blindly after a lost connection.
+In 0.180.0, an injected message carries the sender's `clientUserMessageId` as its `clientId`, so a second client can recognize its own messages by matching `userMessage.clientId` against its own `clientUserMessageId`, and tell who started the current turn from the first `userMessage.clientId` in it. Codex does not deduplicate `clientUserMessageId`: sending the same ID twice creates two `userMessage` items in one turn, so a client must never resend blindly after a lost connection.
 
 **Shared-thread traps (0.180.0).**
 
-- **`turn/start` joins a running turn and sticks its settings to the thread.** Sending `turn/start` while a turn runs joins that turn with no second `turn/started`, and any `model`, `effort`, `approvalPolicy` or `sandboxPolicy` on `turn/start` persists for the person's later turns (unlike `thread/resume`, whose overrides are ignored while the thread has a subscriber or is active). A second client on a TUI's thread sends no settings.
-- **Unknown server requests must be ignored, not refused.** The TUI's own tools (`item/tool/call` for `codex_tui`) reach every subscribed client, and the first answer wins. Replying `-32601` fails the person's tool call even when the TUI answers.
+- **`turn/start` joins a running turn and sticks its settings to the thread.** Sending `turn/start` while a turn runs joins that turn with no second `turn/started`, and any `model`, `effort`, `approvalPolicy` or `sandboxPolicy` on `turn/start` persists for the person's later turns (unlike `thread/resume`, whose overrides are ignored while the thread has a subscriber or is active). A second client on a TUI's thread should omit settings from `turn/start`.
+- **Leave unknown server requests unanswered; do not reply `-32601`.** The TUI's own tools (`item/tool/call` for `codex_tui`) reach every subscribed client, and the first answer wins. Replying `-32601` fails the person's tool call even when the TUI answers.
 - **A new thread cannot be subscribed before its first turn is saved.** `thread/resume` returns `no rollout found` until the rollout exists, though `turn/start` works before then.
-- **Only `/new` is allowed mid-turn.** Codex 0.180.0 blocks `/clear` and `/resume` while a turn runs, but allows `/new` without sending `thread/unsubscribe`; a second client only sees the new thread's `thread/started`.
+- **Only `/new` is allowed mid-turn.** Codex 0.180.0 blocks `/clear` and `/resume` while a turn runs, but allows `/new`; the TUI's `/new` does not unsubscribe the second client, which then sees only the new thread's `thread/started`.
 
 **What a steer does** (0.166.0, updated 0.180.0). The `turn/steer` result returns the current `turnId`, and
-that is all an acknowledgement means. The app-server wrote the user line to the rollout
-within about 2 s in all six child runs, so a `session log` taken as the send returns can miss it. The model reads the text at its next step, on the same turn: a running command is not
-killed, and streaming text is not cut short. Once its `userMessage` item has appeared, a cancelled turn keeps the line and the next
-turn sees it; a `turn/steer` accepted while streaming and followed immediately by `turn/interrupt` before its `userMessage` item appears is discarded (`clear_pending`) and never reaches history or the rollout. A model may also ignore it. One child stalled for 171 s and never wrote the
-steered text; that did not reproduce, and steered and unsteered runs took about the same
-time (43.8 s and 46.1 s). A steer is the same with or without a TUI attached.
+that is all an acknowledgement means — it does not mean the text reached the rollout or was read by the model. The app-server wrote the user line to the rollout
+within about 2 s, so calling `meridian session log` as soon as `turn/steer` returns can miss it. The model reads the text at its next step, on the same turn: a running command is not
+killed, and streaming text is not cut short. Once the steered text's `userMessage` item has appeared, a cancelled turn keeps the line and the next
+turn sees it. A `turn/steer` accepted while streaming and followed immediately by `turn/interrupt` before its `userMessage` item appears is discarded (`clear_pending`) and never reaches history or the rollout. A model may also ignore a steer. A steer is the same with or without a TUI attached.
 
 ## OpenCode
 

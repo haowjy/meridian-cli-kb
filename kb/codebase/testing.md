@@ -8,13 +8,13 @@ A race test is evidence only if it fails against plausible broken interleavings.
 
 ## Stateful simulation finds protocol-ordering bugs code review misses
 
-When an adapter reconciles a lost connection across separate event and reply channels (OpenCode's HTTP+SSE recovery, Codex's shared-thread WebSocket reconnect), hand-written tests and code reviews find broken event orders one at a time. A stateful property test against a simulated server — generating random server actions, out-of-order event and reply arrivals, disconnects, clock regressions, interrupts and permission answers — finds whole classes of ordering bugs automatically.
+When an adapter has to rebuild state after a dropped connection from replies and events arriving on separate connections, hand-written tests and code reviews find broken event orders one at a time. A stateful property test against a simulated server — generating random server actions, out-of-order event and reply arrivals, disconnects, clock regressions, interrupts and permission answers — finds whole classes of ordering bugs automatically.
 
-- **Check invariants after every step, not only once quiet.** End-of-run comparisons miss transient lies such as reporting a session idle while a background job's result is still crossing into its follow-up execution.
-- **Keep the simulation faithful to real server quirks.** Every newly discovered server behavior (global forms independent of a parent execution, backward wall-clock steps in timestamp-prefixed IDs, HTTP 400 rejections) belongs in the simulator first so the test reproduces it.
+- **Check invariants after every step, not only once quiet.** End-of-run comparisons miss wrong intermediate states, such as a session reported idle while a background job's result is still on its way into the next execution.
+- **Keep the simulation faithful to real server quirks.** Add each server quirk (such as OpenCode's location-wide MCP forms with `sessionID: "global"` that outlive a parent execution, backward wall-clock steps in timestamp-prefixed IDs, or HTTP 400 rejections) to the simulator before fixing the adapter, so the test reproduces it.
 - **Prove every guard by removing it.** If deleting a recovery rule causes no failure at high case counts, either the rule is needless or the simulator does not exercise the order it guards against.
 
-How `meridian-engine` runs these (`tests/recovery/`): the source checkout's `crates/meridian-engine/AGENTS.md`.
+How `meridian-engine` runs these (`crates/meridian-engine/tests/recovery/`): the source checkout's `crates/meridian-engine/AGENTS.md`.
 
 ## Cold index builds inside a test deadline: a flake class
 
