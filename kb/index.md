@@ -46,6 +46,7 @@ The CLI and the MCP server share one extension registry and operations layer (so
 External facts, probed live, that the topic pages rest on. Recheck them after upgrading the tool they describe.
 
 - [Prompt-cache retention](research/prompt-cache-retention.md) by harness, provider and authentication.
+- [Message arrival proof](research/message-arrival-proof.md): what proves each CLI persisted a message, headless and in interactive TUIs.
 - [Claude Code mods and the cross-session inbox](research/claude-code-mods-and-inbox.md).
 - [Reaching a live TUI](research/reaching-a-live-tui.md): what Codex, OpenCode and Pi accept from a second process.
 - [How harnesses load plugins](research/harness-plugin-loading.md).
