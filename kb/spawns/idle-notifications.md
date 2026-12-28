@@ -109,7 +109,7 @@ observed.
 
 ## Keepwarm pings
 
-On an interactive Claude or `agy` primary, the user can turn on keepwarm: after the cache
+On an interactive Claude or `agy` primary whose context is not known to be under [`min_warm_tokens`](#small-sessions-may-go-cold), the user can turn on keepwarm: after the cache
 warning, Meridian core sends the model a short prompt so the cache stays warm while the
 user is away. Core owns the prompt-cycle state in `~/.meridian/idle/keepwarm/<harness>-<session>.json`,
 prompt wording, reply parsing, and `compact_min_tokens` checks; the Claude mod and `agy`
@@ -172,7 +172,7 @@ visible turn through the inbound gate and can't keep the turn read-only. Spawned
 
 ## State reminder
 
-When the cache warning fires in an interactive Claude or `agy` primary, with or without a
+When the cache warning fires in an interactive Claude or `agy` primary whose context is not known to be under [`min_warm_tokens`](#small-sessions-may-go-cold), with or without a
 work item, the session gets one prompt asking it to bring its work item's recorded state up
 to date in place (or write nothing if there is no work item) and optionally choose
 `compact-now`: status, decisions with their reasons, open questions, promises to other
@@ -205,6 +205,22 @@ tmux pane Meridian can verify as its own: `agy` has no hook reply or tool that c
 Meridian clears the prompt box and types `/compact` into that terminal
 ([compaction](../harnesses/agy.md#compacting-from-the-state-reminder)). Pi's idle extension
 could carry the reminder but does not.
+
+## Small sessions may go cold
+
+Re-reading a small conversation at full price costs little, so Meridian skips keepwarm pings and the state reminder when a session's context is known to be under `[idle] min_warm_tokens` (default 100,000, overridable under `[harness.<h>.idle]`; `0` disables the exemption). The waiting push and cache warning still fire. The same check lets `meridian message` reach a small cold session or wake a small finished spawn without `--wake` ([messaging](messaging.md#a-message-to-a-cold-session-is-held)). User configuration and examples: meridian-cli `docs/notifications.md`, "Small sessions may go cold".
+
+- **Separate from `compact_min_tokens`.** `compact_min_tokens` says when a compaction is worth a turn; `min_warm_tokens` says when a cache is worth keeping. Reusing one setting would tie the two together: `agy`'s 200,000 compaction threshold would turn off keepwarm for active 150k sessions.
+- **Default 100,000.** In measured Claude transcripts, sessions restarted at 49k–72k tokens after compaction, so a lower default (75k–80k) stops applying a few turns after compaction.
+- **Skipped, not ended.** Skipping a small session's prompt leaves the reminder owed and the ping slot unspent, so if the session grows past `min_warm_tokens` on a later turn, it gets its prompts instead of staying silent for the rest of the stretch. Because only core knows whether the size matters, the Claude mod asks core even past the deadline instead of ending prompts itself.
+- **Read on demand, never stored in `IdleState`.** Each harness adapter reads the latest context size from its own store (`read_context_tokens`). Storing the size in `IdleState` would miss a compaction and break older builds, which reject unknown fields in `IdleState`.
+- **Unknown counts as large.** Treating an unknown size as small would re-read a large conversation unasked.
+
+Right after a compaction, before the next response arrives, harnesses differ in what they record:
+
+- **Claude:** `compact_boundary` records `compactMetadata.postTokens`, which runs about 2.5× below what the next response reads (in 394 compactions, 134 fell under 100,000 while the next response read 100,000 or more). Multiplying `postTokens` by 2.5 placed 384 of the 394 on the same side of 100,000 as the next response, avoiding both the low raw count and holding freshly compacted sessions until their next turn.
+- **Codex:** writes its own post-compaction estimate in `token_count` (`total_tokens`).
+- **OpenCode 2.x, Pi, `agy`:** record no post-compaction size until the next response, so the session counts as unknown until then. OpenCode 1.x records no context size at all.
 
 ## OpenCode 2.x sensor
 
