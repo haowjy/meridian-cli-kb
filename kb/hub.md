@@ -27,7 +27,24 @@ The joining machine derives `token_id` and `token_key` separately from the 32-by
 
 Laptops and VMs routinely drift by hours (a VM eight hours ahead turns a two-hour `meridian hub drain --retire-at` into ten hours on peers). All protocol timestamps cross the wire as relative durations in seconds until or since an event, and each machine converts using its own clock.
 
+## Why remote spawns use a random start key instead of handles
+
+Handles (`p7`) are counted per machine, so restoring a machine from a backup reuses them, and a machine's owner can continue a thread after a remote assignment ends. If two machines named a remote spawn by its handle, a late message, cancel, or state update could land on the owner's newer work or report that work as the old spawn's.
+
+Instead, every cross-machine operation for a remote spawn names it by the random key of its start and by nothing else. Before a machine's owner starts a new process in a thread that ran for another machine, the daemon snapshots how the remote start stood so only that snapshot goes out as its report or in answer to a reconnect check (`remote.known`), and requests aimed at the finished start are refused with `superseded`. A cancel or reconnect check for an unknown start returns `never_started` and settles that key in memory so a late start never runs, while transient or per-machine capacity refusals return `not_now` without settling anything.
+
+## Why remote state updates carry a target sequence and general lists omit local threads
+
+While a remote spawn runs, the target pushes unjournaled state news (`remote.report`) when the spawn begins waiting for a permission or resumes, and answers `remote.known` after either machine reconnects or restarts. At the same time, `meridian live` queries `thread.list_summary` on demand over separate circuits. Arrival order therefore does not show which state is newer, and a slow list response could overwrite a fresher status or resurrect a finished spawn.
+
+Each `ThreadState` carries a monotonic `sequence` assigned by the target daemon, reset on each new connection so a restarted or restored target's first word wins. General lists from other machines drop any row whose start already has a local thread on the asking machine. Only the final `remote.report` ends the thread on the asking machine; intermediate news is never journaled.
+
+## Why remote spawns run under the target's login-shell environment
+
+Forwarding the caller's environment would leak credentials and secrets across machines, while a user-service daemon's own environment lacks user `PATH` entries. For a remote launch, the target daemon looks up the user's login shell in the OS user database and runs it with a minimal clean base environment to capture the target's `PATH` and tools without forwarding caller secrets. Tradeoff: programs added only in interactive shell startup files (such as `.zshrc`) are not found on `PATH` unless named explicitly with `--program`.
+
 ## OS boundaries for user services and home repair
 
 - **Linux logout without lingering:** `user@.service` uses `KillMode=mixed`, so logging out tears down the user slice and kills the daemon and any running agent shims, even when detached with `setsid`. Meridian warns on `meridian hub join` and `meridian hub status` with the `loginctl enable-linger` command rather than enabling lingering itself, because lingering keeps all of the user's background processes alive after logout, not only Meridian's.
 - **Windows ACL repair and links:** `icacls /T` follows directory junctions and symbolic links even when `/L` is passed, changing permissions on files outside the Meridian home several levels deep. When Meridian refuses a home directory whose ACLs allow other accounts, the repair commands it prints walk directories without following links via PowerShell before calling `icacls` per directory, and begin with `takeown` in an administrator terminal when another account owns the home.
+- **Windows Codex sandbox and private Meridian home:** On Windows, Codex's sandbox runs as a separate user account that cannot read Meridian's private home directory (`run\bin`), so a Codex agent on Windows cannot run `meridian` without an approval.
