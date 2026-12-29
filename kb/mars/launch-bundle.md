@@ -32,9 +32,9 @@ The bundle's `version` rises only when an older launcher would get the launch wr
 
 ## What Mars reads at launch vs. only at sync
 
-Mars reads `mars.toml`, `mars.local.toml`, and—whenever `.mars/machine.lock` is missing or incomplete—`mars.lock` anew at every launch, not only during `mars sync`. Only what Mars installs into `.mars/` waits for a sync.
+Mars reads `mars.toml`, `mars.local.toml`, and—whenever its local install record `.mars/machine.lock` is missing or incomplete—`mars.lock` anew at every launch, not only during `mars sync`. Only what Mars installs into `.mars/` waits for a sync.
 
-- **Read at every launch:** `[agents.*]`, `[models.*]`, `[settings]` (apart from the sync-only keys below), and any unknown table. Because these control an agent's sandbox, network, tools, CLI, model, and added instructions, a sandboxed agent that can edit `mars.toml` in a checkout can widen the next launch's permissions without running `mars sync`.
+- **Read at every launch:** `[agents.*]`, `[models.*]`, and `[settings]` (apart from the sync-only keys below). Because these control an agent's sandbox, network, tools, CLI, model, and added instructions, a sandboxed agent that can edit `mars.toml` in a checkout can widen the next launch's permissions without running `mars sync`.
 - **Read only at `mars sync`:** `package`, `plugin`, `dependencies`, `local-dependencies`, `overrides`, `skills`, `settings.managed_root`, `settings.meridian`, and `settings.native_agents` / `native-agents`. (`settings.min_mars_version` is checked at launch, but can only make an older Mars refuse.)
 
-Because `mars.toml` stays writable for git operations, `meridian-next` tracks what Mars reads at launch once a `workspace-write` agent has worked in a project and refuses profile launches until the owner confirms changes with `meridian-next config reload`. A live test verifies that changing any sync-only key does not change what real Mars produces at launch (`crates/meridian/.context/launch-inputs.md`, `docs/sandboxing.md`).
+Because `mars.toml` stays writable for git operations, `meridian-next` tracks those launch-read sections plus any unknown table (failing closed so new Mars keys cannot slip past) once a `workspace-write` agent has worked in a project, and refuses profile launches until the owner confirms changes with `meridian-next config reload`. A live test verifies that changing any sync-only key does not change what the `mars` binary produces at launch (`crates/meridian/.context/launch-inputs.md`, `docs/sandboxing.md`).
