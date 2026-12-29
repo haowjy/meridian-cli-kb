@@ -32,7 +32,7 @@ A spawn reference names that exact spawn, even when another run later occupies i
 
 ## Chat IDs are the name Meridian speaks
 
-Guidance, handoffs and `--from` blocks name a session by chat ID; spawn IDs are still accepted as input everywhere. A chat ID changes after Claude's `/clear`, and the messaging guidance already says so; the owner judged that warning enough, so Meridian builds nothing around `/clear` (no extra ID fields, no telling agents to pass spawn IDs instead).
+Guidance, handoffs and `--from` blocks name a session by chat ID; spawn IDs are still accepted as input everywhere. A chat ID changes after `/clear`, and a message to the old chat refuses and points to the new one ([messaging](../spawns/messaging.md#refused-messages-point-to-successors-never-forward)), so Meridian still adds no extra ID fields and doesn't tell agents to pass spawn IDs instead.
 
 ## IDs are machine-wide
 

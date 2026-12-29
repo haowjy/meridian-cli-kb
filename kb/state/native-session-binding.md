@@ -20,7 +20,7 @@ Binding fills missing fields and never overwrites a different value. A first own
 
 The entry chat stays fixed even when a TUI switches conversations. Pi proves its exit with an owned final quit record; without valid evidence the exit is unresolved. Claude records the last owned live observation as the current chat instead of claiming a verified exit. A spawn reference may follow the accepted current chat; a chat reference keeps naming its own conversation ([session references](../launch/session-references.md)).
 
-A newly observed chat has fresh history and no copied lease or fork lineage; an existing chat keeps its own settings. Native `/resume` into a chat another run holds is recorded and warned about, not prevented.
+A newly observed chat has fresh history and no copied lease or fork lineage (it records `moved` lineage from the previous chat unless the harness reports `/resume`; see [session state](session-state.md#lineage-belongs-to-the-chat)); an existing chat keeps its own settings. Native `/resume` into a chat another run holds is recorded and warned about, not prevented.
 
 The child must exit and teardown must be joined before the run concludes, because Pi writes its exit record while shutting down: real Pi showed the runner reading it about 4 s before Pi wrote `quit`. The fix orders the read after teardown, with no polling or timeout: polling for the file can't show teardown finished.
 
