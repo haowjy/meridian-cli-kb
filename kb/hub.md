@@ -23,6 +23,14 @@ The joining machine derives `token_id` and `token_key` separately from the 32-by
 - **Daemon-to-hub leg accepts hybrid `X25519MLKEM768`:** Probed with TLS 1.3 offering one post-quantum group at a time, `cloudflare.com` and `caddyserver.com` accept `X25519MLKEM768` and refuse `SecP256r1MLKEM768`, while `login.tailscale.com` accepts both. Accepting hybrid `X25519MLKEM768` keeps standard reverse proxies working while still refusing classical-only handshakes.
 - **Peer-to-peer uses TLS 1.3 with raw `ML-DSA-87` keys and `ML-KEM-1024`:** Running standard TLS 1.3 (`TLS_AES_256_GCM_SHA384`, no resumption) over relayed circuits instead of encrypting messages to a static per-machine key gives forward secrecy (a stolen device key cannot decrypt earlier traffic recorded at the hub), ordering and replay protection, and lets each machine keep only one permanent signing key. The tradeoff is that any other client speaking this protocol needs a TLS library supporting raw `ML-DSA-87` keys and `ML-KEM-1024`.
 
+## Why a trusted sandbox starts nothing on other machines by default
+
+A sandbox is there so that work in it can't touch your own machine. If its agents could start agents on the desktop, whoever took over the sandbox could run programs there. So they can only look and send notes, unless the desktop's owner sets `hub.sandbox_may_spawn`. The existing limits (`hub.remote_access`, `hub.remote_sandbox_ceiling`) couldn't do this, because they hold for every machine and would stop the owner's laptop too.
+
+## Why `hub trust --all` asks once about a list
+
+The hub may show a machine of an attacker's. `--all` therefore lists each machine with its fingerprint, warns, and sends back exactly what it showed: ID, name and key. The daemon refuses whatever the hub changed meanwhile. The name counts too, since a machine is addressed by it later. No option skips the question; a script trusts one machine with `--fingerprint`.
+
 ## Why times cross the protocol as durations
 
 Laptops and VMs routinely drift by hours (a VM eight hours ahead turns a two-hour `meridian hub drain --retire-at` into ten hours on peers). All protocol timestamps cross the wire as relative durations in seconds until or since an event, and each machine converts using its own clock.
