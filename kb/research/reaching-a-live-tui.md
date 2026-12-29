@@ -49,10 +49,12 @@ turn sees it. A `turn/steer` accepted while streaming and followed immediately b
 
 ## OpenCode
 
-The session prompt endpoint is the only injection route. No `/tui/*` or `/api/tui/*`
+On OpenCode 2.1.4 and 2.2.5, the session prompt endpoint was the only injection route. No `/tui/*` or `/api/tui/*`
 route exists, and that bears on how you test: a GET on an unknown path returns 200
 `text/html` from the single-page app, so a 200 on a guessed path proves nothing.
 Check the content type. An injected prompt leaves a half-typed TUI draft alone.
+
+On OpenCode 2.6.7, `POST /api/session/{id}/synthetic` is a second injection route: it renders as `◈ <description>` without exposing its body or returning it to the input box on Esc, commits to SQLite before returning HTTP 200, and joins a running turn instead of refusing (as `delivery: "queue"` also does in 2.6.7). A proxy can also inject `tui.toast.show` events into the TUI's SSE stream to show a corner notice without touching the server or draft. Full 2.6.7 protocol, proxy-gate, permission, and suspended-turn behavior: [OpenCode](../harnesses/opencode.md#server-protocol-and-storage-opencode-267).
 
 Pending messages appear in `GET .../inbox`. A steer can replace the reply the session
 was about to give: in the probe the original answer never came.
