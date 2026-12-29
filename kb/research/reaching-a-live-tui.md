@@ -14,7 +14,7 @@ Evidence for external input to a running TUI. See [Claude's inbox](claude-code-m
 **What the evidence covers.** Codex and OpenCode were probed live with a plain
 websocket client and HTTP calls, not through Meridian's own connection classes
 on Linux. Codex's fan-out was also read from its source. Pi was read from the 1.4.0 source
-and docs. Later sections add Codex 0.166.0, OpenCode 2.2.5 and Pi 1.5.0, each run live against
+and docs. Later sections add Codex 0.166.0 and 0.180.0, OpenCode 2.2.5 and 2.6.7, and Pi 1.5.0, each run live against
 a real TUI, and say so where they differ. All of it holds for the versions named and can
 change with any release.
 
@@ -54,7 +54,7 @@ route exists, and that bears on how you test: a GET on an unknown path returns 2
 `text/html` from the single-page app, so a 200 on a guessed path proves nothing.
 Check the content type. An injected prompt leaves a half-typed TUI draft alone.
 
-On OpenCode 2.6.7, `POST /api/session/{id}/synthetic` is a second injection route: it renders as `◈ <description>` without exposing its body or returning it to the input box on Esc, commits to SQLite before returning HTTP 200, and joins a running turn instead of refusing (as `delivery: "queue"` also does in 2.6.7). A proxy can also inject `tui.toast.show` events into the TUI's SSE stream to show a corner notice without touching the server or draft. Full 2.6.7 protocol, proxy-gate, permission, and suspended-turn behavior: [OpenCode](../harnesses/opencode.md#server-protocol-and-storage-opencode-267).
+On OpenCode 2.6.7, `POST /api/session/{id}/synthetic` is a second injection route: it renders as `◈ <description>` without exposing its body or returning it to the input box on Esc, commits to SQLite before returning HTTP 200, and joins a running turn instead of refusing (as `delivery: "queue"` on `/prompt` also does in 2.6.7). A proxy can also inject `tui.toast.show` events into the TUI's SSE stream to show a corner notice without touching the server or draft. Full 2.6.7 protocol, proxy-gate, permission, and suspended-turn behavior: [OpenCode](../harnesses/opencode.md#server-protocol-and-storage-opencode-267).
 
 Pending messages appear in `GET .../inbox`. A steer can replace the reply the session
 was about to give: in the probe the original answer never came.
