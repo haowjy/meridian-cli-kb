@@ -61,7 +61,7 @@ The one-tool shape shipped in the Python build as the sandbox escape: a single t
 
 ## Delivery (`meridian-next`)
 
-Built and reviewed, **not yet merged into `main`**; interactive chat delivery follows separately. Module invariants live in `crates/meridian/AGENTS.md` ("What a thread is sent" and "Who may do what") once merged; per-CLI arrival measurements are in [message arrival proof](../research/message-arrival-proof.md).
+Merged for background agents ([#1510](https://github.com/haowjy/meridian-cli/pull/1510)); delivery into a person's own chat follows separately. Module invariants live in `crates/meridian/AGENTS.md` ("What a thread is sent" and "Who may do what"); per-CLI arrival measurements are in [message arrival proof](../research/message-arrival-proof.md).
 
 In delivery, an **assignment** is one run of work a parent asked a child to do, a **debt** is the report that assignment owes to the parent that asked for it, and a **completion hold** keeps a parent's assignment open while owed reports remain ([completion hold](../spawns/completion-hold.md)).
 
@@ -78,5 +78,5 @@ Choices made so far (two behaviors below are still awaiting owner approval):
 
 **Built behavior not yet confirmed by the project owner (may change):**
 
-1. A message to a **finished** spawn that is cold and large: built to *refuse, saving the text and printing the `--wake` command* ([messaging](../spawns/messaging.md#a-message-to-a-cold-session-is-held)), because no other prompt will reach a finished spawn.
+1. A message to a **finished** spawn that is cold and large: built to *refuse, saving the text and printing the `--wake` command* ([messaging](../spawns/messaging.md#a-message-to-a-cold-session-is-held)), because no other prompt will reach a finished spawn. Jimmy confirmed it on 2026-12-28 and leaned the same way for an open spawn that is cold, so only chats will hold messages. A cold open spawn isn't closed: with nothing to do, it is waiting for its own spawns' reports.
 2. A held message for a session that never gets another prompt: built to *keep indefinitely and list it*, with no expiry.
