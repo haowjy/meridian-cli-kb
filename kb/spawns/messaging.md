@@ -1,6 +1,21 @@
 # Messaging a live session
 
-`meridian message ADDRESS "text"` reaches every live session, primaries included, through the same control socket spawned sessions serve. The address says where a message goes: a spawn or chat ID for a session on this machine, `<machine>/<id>` for one on a [saved machine](../machines.md), `@person` for a person, `inbox` for the machine inbox. One verb means an agent doesn't need to know which program owns the receiver before it can say anything. How to send and what each outcome means: meridian-cli `docs/messaging.md`; the command table: `docs/reference/commands.md`, "Messages, inbox and machines". Current behavior: the source checkout's [message route contract](https://github.com/haowjy/meridian-cli/blob/main/src/meridian/lib/harness/.context/CONTEXT.md#message-delivery), [framing contract](https://github.com/haowjy/meridian-cli/blob/main/src/meridian/cli/.context/CONTEXT.md) and `docs/harnesses.md`. Harness evidence: [reaching a live TUI](../research/reaching-a-live-tui.md).
+`meridian message ADDRESS "text"` reaches every live session, primaries included, through the same control socket spawned sessions serve. The address says where a message goes: a spawn or chat ID for a session on this machine, `<machine>/<id>` for one on a [saved machine](../machines.md), `<project>/<role>` for [whichever primary runs that agent now](#a-role-address-is-a-search), `@person` for a person, `inbox` for the machine inbox. One verb means an agent doesn't need to know which program owns the receiver before it can say anything. How to send and what each outcome means: meridian-cli `docs/messaging.md`; the command table: `docs/reference/commands.md`, "Messages, inbox and machines". Current behavior: the source checkout's [message route contract](https://github.com/haowjy/meridian-cli/blob/main/src/meridian/lib/harness/.context/CONTEXT.md#message-delivery), [framing contract](https://github.com/haowjy/meridian-cli/blob/main/src/meridian/cli/.context/CONTEXT.md) and `docs/harnesses.md`. Harness evidence: [reaching a live TUI](../research/reaching-a-live-tui.md).
+
+## A role address is a search
+
+A project's lead can be a different chat every day, so an ID noted yesterday is often wrong today. `meridian message meridian-flow/product-lead "…"` names the session by its project and its role (the agent it runs), and Meridian finds it on this machine or any saved one. Usage, output and what happens when nobody has the role: meridian-cli `docs/messaging.md`, "Message a role".
+
+The owner chose that an agent can address a role without knowing an ID or a machine, that part of a name works as a search, that several matches are listed and nothing is sent, and that a machine that couldn't be searched is always named.
+
+The rest are implementation choices, which the owner hasn't ruled on:
+
+- **Part of a name never sends, even with one match.** The lead the sender meant may have ended a minute ago, leaving another as the only match.
+- **Every saved machine is asked, even after a match here,** within 6 seconds in total. Stopping at the first match would silently pick one of two holders.
+- **An unreachable machine doesn't stop a send.** Otherwise one sleeping laptop would block every role address. The cost is that a second holder there goes unseen, which is why the output names the machine.
+- **Only primary sessions count,** so a spawn is still addressed by its ID.
+
+The search ends in an ID, and the send starts over with it, so the rules below for cold, finished and unreachable sessions apply unchanged. A second holder can also go unseen in a project that [the machine-wide lists miss](../state/project-identity.md#ids-with-a-slash).
 
 ## One socket for every primary
 

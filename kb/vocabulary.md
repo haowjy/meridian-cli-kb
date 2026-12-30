@@ -33,6 +33,7 @@ Terms Meridian uses, and the ones easily confused. A term specific to one subsys
 | **Primary** | The top-level interactive agent a human starts with `meridian` (no `spawn`). Distinct from a spawn. | [Primaries](launch/primaries.md) |
 | **Prompt package** | A Mars source package of agent profiles, skills and bootstrap docs, such as `meridian-base`. | [Ecosystem](ecosystem.md) |
 | **Saved machine** | Another machine this one can reach over SSH, listed in `~/.meridian/machines.json` under that machine's own name and checked by its ID. `<machine>/<id>` names a session on it. | [Saved machines](machines.md) |
+| **Role** | In `meridian message <project>/<role>`, the agent profile a running primary session was started with (`product-lead`). It outlasts any one session: the holder changes, the address doesn't. | [Messaging](spawns/messaging.md#a-role-address-is-a-search) |
 | **Sandbox** | Confines what an allowed tool can touch. Tool rules decide which calls may run; approval decides when to prompt. | [Tool permissions](permissions/tool-permissions.md) |
 | **Skill** | Markdown instructions an agent profile *loads* (full text in the prompt), lists as *available* (named for the agent to load), or leaves to harness discovery. Distinct from an agent profile. | [Skills](mars/skills.md) |
 | **Spawn** | A delegated child-agent run started with `meridian spawn`, keeping one spawn ID (`p42`) across continues. | [Spawn lifecycle](spawns/lifecycle.md) |
