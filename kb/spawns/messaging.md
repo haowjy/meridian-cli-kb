@@ -8,14 +8,14 @@ A project's lead can be a different chat every day, so an ID noted yesterday is 
 
 The owner chose that an agent can address a role without knowing an ID or a machine, that part of a name works as a search, that several matches are listed and nothing is sent, and that a machine that couldn't be searched is always named.
 
-The rest are implementation choices, which the owner hasn't ruled on:
+The rest are implementation choices: they hold in the code today, and the owner may still change them:
 
 - **Part of a name never sends, even with one match.** The lead the sender meant may have ended a minute ago, leaving another as the only match.
-- **Every saved machine is asked, even after a match here,** within 6 seconds in total. Stopping at the first match would silently pick one of two holders.
+- **Every saved machine is asked, even after a match here,** and has 6 seconds to answer. Stopping at the first match would silently pick one of two holders.
 - **An unreachable machine doesn't stop a send.** Otherwise one sleeping laptop would block every role address. The cost is that a second holder there goes unseen, which is why the output names the machine.
 - **Only primary sessions count,** so a spawn is still addressed by its ID.
 
-The search ends in an ID, and the send starts over with it, so the rules below for cold, finished and unreachable sessions apply unchanged. A second holder can also go unseen in a project that [the machine-wide lists miss](../state/project-identity.md#ids-with-a-slash).
+The search ends in an ID, and the send starts over with it, so everything below about delivering to that session applies unchanged. The search reads the machine-wide lists of running sessions, so a holder in a project [those lists miss](../state/project-identity.md#ids-with-a-slash) goes unseen without a warning.
 
 ## One socket for every primary
 
