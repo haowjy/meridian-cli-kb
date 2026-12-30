@@ -172,6 +172,23 @@ Pi sources: [`providers/xai.ts`](https://github.com/earendil-works/pi/blob/main/
 [`api/openai-completions.ts`](https://github.com/earendil-works/pi/blob/main/packages/ai/src/api/openai-completions.ts),
 [`api/openai-codex-responses.ts`](https://github.com/earendil-works/pi/blob/main/packages/ai/src/api/openai-codex-responses.ts).
 
+## Does a package change break an open session's cache?
+
+These results come from changing installed skills and agents under open sessions and checking the next turn's cache reads. They were measured on 2026-12-29 with Antigravity 1.6.5, OpenCode 2.6.7, Pi 1.12.0 and Claude Code 2.1.358, in a scratch project, by spawn p26974.
+
+| App | What breaks the cache |
+|---|---|
+| Antigravity | A changed skill description, or an added skill. For an agent that can spawn subagents, also any agent's description, or an added agent. The same holds while the session runs and after `--continue`. |
+| OpenCode | A change to the body of its own agent, unless Meridian's prompt override supplies that body. Other agents' descriptions break it partly. |
+| Pi, Claude Code | Nothing tested. |
+
+- **Cost:** each break costs one fully uncached turn. After that the cache is warm again.
+- **What doesn't break it:**
+  - rewriting a file with identical bytes;
+  - a change that only appends to what the app already sent.
+
+Meridian 0.46 acts on this. A launch started by hand asks before changing installed packages while another session in the project is still warm. It also reads, from each app's definition in `lib/harness/`, whether that app loses its cache on a skill or agent change. See `docs/reference/configuration.md` "Package updates at launch".
+
 ## Meridian policy
 
 See [idle TTL detection](../spawns/idle-notifications.md#cache-ttl) and [idle notifications](../spawns/idle-notifications.md) for Meridian's use of these facts, and [Claude's spawn TTL](../harnesses/claude.md#the-spawns-prompt-cache-ttl-follows-its-mode) for the one policy Meridian sets from them.
