@@ -56,12 +56,9 @@ Check the content type. An injected prompt leaves a half-typed TUI draft alone.
 
 On OpenCode 2.6.7, `POST /api/session/{id}/synthetic` is a second injection route: it renders as `◈ <description>` without exposing its body or returning it to the input box on Esc, saves to SQLite, begins the turn, and then replies HTTP 200 (an unanswered post may still begin its turn after the connection drops), and joins a running turn instead of refusing (as `delivery: "queue"` on `/prompt` also does in 2.6.7). A proxy can also inject `tui.toast.show` events into the TUI's SSE stream to show a closable corner notice without touching the server or draft. Full 2.6.7 protocol, per-conversation proxy-gate, permission, and suspended-turn behavior: [OpenCode](../harnesses/opencode.md#server-protocol-and-storage-opencode-267).
 
-Pending messages appear in `GET .../inbox`. A steer can replace the reply the session
-was about to give: in the probe the original answer never came.
+Pending messages appear in `GET /api/session/{id}/inbox`. A `delivery: "steer"` request on `POST /api/session/{id}/prompt` can replace the reply the session was about to give: in the probe the original answer never came.
 
-The server prints a password at startup, and the HTTP API needs it as basic auth
-`opencode:<password>`. Meridian never writes that password to disk, so only the
-launcher that started the server can post.
+The HTTP API requires basic auth `opencode:<password>`. On 2.1.4/2.2.5 the server printed a generated password at startup; on 2.6.7 `opencode serve --stdio` reads it from `OPENCODE_PASSWORD`. Meridian keeps the password in memory and never writes it to disk, so only the launcher that started the server can post.
 
 ## Which session is the TUI on?
 
