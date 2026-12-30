@@ -23,3 +23,9 @@ Cold index construction once consumed a descendant query's two-second deadline, 
 Fake time does not eliminate a real deadline in a polling helper; scheduler starvation can still fail the test. Synchronize on the event and investigate product behavior before attributing a timeout to the test.
 
 A process shim must stay alive to receive the input its real counterpart expects; otherwise a connection test races the shim's exit. A fake executable must become observable before teardown, since process creation doesn't prove the shim ran: for argument logging or fixed output, a POSIX `sh` shim and a bounded wait for its observation avoid racing interpreter startup.
+
+## Bounded waits in Rust tests
+
+Wait helpers in `crates/meridian/tests/support/` and `crates/meridian-engine/tests/support/` cap subprocess line reads, exits, and command runs at two minutes and report what was waited for at the caller's line (`no line within` or `still runs`), rather than relying on a whole-job CI timeout that hides where the hang occurred. In `meridian-engine` tests, an expired wait aborts the test binary because blocking pipe reads cannot be woken. Tests synchronize explicitly instead of sleeping (for example, `hub_link.rs` waits for the test hub to finish naming machines instead of sleeping 300 ms).
+
+Two rare Rust CI failures remain unexplained and have no product workaround because no fault was shown: a hang in `agy_chats::a_prompt_that_agy_saves_after_its_hook_brings_the_person_back` (did not reproduce across ~37,000 chats under load) and an unreachable-daemon failure in `remote_spawn::a_spawn_runs_once_and_reports_once_whatever_is_killed_and_nobody_waits_for_ever`. Keep the CI log if either recurs under the bounded waits.
