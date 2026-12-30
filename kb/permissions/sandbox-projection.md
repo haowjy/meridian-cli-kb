@@ -60,7 +60,7 @@ Checks that read the caller's environment are guardrails: a process running as t
 
 The guardrail compares only policy projected from Meridian-owned inputs. User harness configuration can widen real enforcement, and known widening settings are warned about without entering the comparison. Modelling user configuration exactly would track changing harness internals and fail open on any missed layer; treating every detected widening as allow-all could turn an offline caller's floor into an online one. Enforcing the caller's `subagents:` list alone wouldn't prevent escalation, because a permitted child can itself have a weaker sandbox; membership enforcement is separate ([#742](https://github.com/haowjy/meridian-cli/issues/742)).
 
-Which network inputs the comparison should take, given that user configuration can widen real access, is left to the permission redesign in the Rust rewrite ([below](#how-much-a-hole-matters-now)).
+Which network inputs the comparison should take, given that user configuration can widen real access, is left to a redesign of permissions ([below](#how-much-a-hole-matters-now)).
 
 ## Repository content chooses nothing that runs outside
 
@@ -68,7 +68,7 @@ An escaped command reads configuration, and a sandboxed session can write any fi
 
 ## How much a hole matters now
 
-For now the owner wants sandbox holes filed, not fixed: the permission model is to be redesigned in the [Rust rewrite](../codebase/rust-rewrite.md), so patching it here buys little. A hole found goes into an issue and doesn't block work or start its own change. Fix one at once only when it breaks normal use, such as lost data or wrong output.
+For now, sandbox holes that don't break normal use are filed, not fixed: the permission model was to be thought through in the [Rust rewrite](../codebase/rust-rewrite.md), which is paused. A hole found goes into an issue and doesn't block work or start its own change. Fix one at once only when it breaks normal use, such as lost data or wrong output.
 
 ## Network policy
 

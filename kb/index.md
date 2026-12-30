@@ -1,6 +1,6 @@
 # Meridian KB
 
-Why meridian-cli, Mars and the surrounding packages are the way they are. Directory contracts live beside the code in the source checkouts' `AGENTS.md` and `.context/`, the project invariants in meridian-cli's root `AGENTS.md`, and user guidance in meridian-cli `docs/`. Terms are in the [vocabulary](vocabulary.md); the [KB guide](AGENTS.md) explains how to maintain these pages.
+Why meridian-cli, Mars and the surrounding packages are the way they are. Directory contracts live beside the code in the source checkouts' `AGENTS.md` and `.context/`, the design constraints in meridian-cli's root `AGENTS.md`, and user guidance in meridian-cli `docs/`. Terms are in the [vocabulary](vocabulary.md); the [KB guide](AGENTS.md) explains how to maintain these pages.
 
 ## The system
 
@@ -37,8 +37,9 @@ The CLI and the MCP server share one extension registry and operations layer (so
 - **Permissions** — [tool permissions](permissions/tool-permissions.md), [tool rule precedence](permissions/tool-rule-precedence.md), [sandboxes](permissions/sandbox-projection.md), [workspace](permissions/workspace.md).
 - **Mars** — [package management](mars/package-management.md), [which item gets a name](mars/item-names.md), [model resolution](mars/model-resolution.md), [skills](mars/skills.md), [portable hooks](mars/package-hooks.md), [launch bundle](mars/launch-bundle.md), [built-in agents](mars/built-in-agents.md).
 - **Other mechanisms** — [saved machines](machines.md), [central hub](hub.md), [the machine inbox](inbox.md), [context sync](context-sync.md), [hooks](hooks.md), [telemetry](telemetry.md).
-- **Working on the code** — [codebase guide](codebase/guide.md), [testing](codebase/testing.md), [verifying changes](codebase/verifying-changes.md), [releasing](codebase/releasing.md), [the Rust rewrite](codebase/rust-rewrite.md).
+- **Working on the code** — [codebase guide](codebase/guide.md), [testing](codebase/testing.md), [verifying changes](codebase/verifying-changes.md), [releasing](codebase/releasing.md), [the Rust rewrite](codebase/rust-rewrite.md) (paused).
 - **Operations** — [setup](operations/setup.md), [troubleshooting](operations/troubleshooting.md).
+- **[Recurring mistakes](recurring-mistakes.md)** — what agents here keep getting wrong, and what to check instead.
 - **Related projects** — [ecosystem](ecosystem.md): prompt packages, [meridian-comms](ecosystem.md#meridian-comms) (the Slack bot that files into the machine inbox and routes), domain packages.
 
 ## Research

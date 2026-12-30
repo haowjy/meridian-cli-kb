@@ -12,7 +12,7 @@ Permission spellings and callable tool names differ: Claude scopes a write with 
 
 ## The report describes what reached the harness
 
-The enforcement report is produced with the projection, so it describes what was emitted rather than what was intended. The lost-restriction invariant in meridian-cli's root `AGENTS.md` governs what must be shown. Profile rules bind primaries as well as spawns. Native user settings and passthrough flags can widen enforcement; they are reported, not stripped. Claude's user, project and local settings stay in force because removing them would also discard their hooks, so their allows can widen an allowlist; the report shows it.
+The enforcement report is produced with the projection, so it describes what was emitted rather than what was intended. The rule on lost restrictions in meridian-cli's `src/meridian/lib/harness/AGENTS.md` governs what must be shown. Profile rules bind primaries as well as spawns. Native user settings and passthrough flags can widen enforcement; they are reported, not stripped. Claude's user, project and local settings stay in force because removing them would also discard their hooks, so their allows can widen an allowlist; the report shows it.
 
 ## Codex shell rules are an accident guard
 

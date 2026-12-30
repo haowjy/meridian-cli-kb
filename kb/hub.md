@@ -1,6 +1,6 @@
 # Central hub
 
-Each machine's `meridian daemon` dials outbound over `wss://` to one central hub (a registry and untrusted relay), and locally trusted peers (approved out-of-band with `meridian hub trust`) speak end-to-end TLS 1.3 with `ML-DSA-87` keys inside hub-relayed circuits. Wire details and directory contracts live in `crates/meridian/AGENTS.md` and `crates/meridian/src/hub/`. For Python Meridian's SSH peer forwarding, see [saved machines](machines.md).
+**Only in the Rust build**, which isn't in use ([the Rust rewrite](codebase/rust-rewrite.md)): each machine's `meridian daemon` dials outbound over `wss://` to one central hub (a registry and untrusted relay), and locally trusted peers (approved out-of-band with `meridian hub trust`) speak end-to-end TLS 1.3 with `ML-DSA-87` keys inside hub-relayed circuits. Wire details and directory contracts live in `crates/meridian/AGENTS.md` and `crates/meridian/src/hub/`. For Python Meridian's SSH peer forwarding, see [saved machines](machines.md).
 
 ## Why the hub does not distinguish a copied home from its original
 

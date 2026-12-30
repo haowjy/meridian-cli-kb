@@ -57,6 +57,6 @@ checking that the origin's recorded checkout still holds the origin's project (a
 project's old path can hold another one). The bundled `handoff__meridian` skill carries the
 command.
 
-**In `meridian-next` (not released):** `--from` delivers the prior-session block to a chat as a 7-day held message with the person's first prompt rather than starting an automatic turn, carries only the reference block from a remote source (no inherited settings even in the same project), and refuses `spawn --from` when neither an agent nor a harness is chosen ([handoffs](../codebase/rust-rewrite.md#handoffs---from)).
+**In `meridian-next` (not released):** `--from` delivers the prior-session block to a chat as a 7-day held message with the person's first prompt rather than starting an automatic turn, carries only the reference block from a remote source (no inherited settings even in the same project), and refuses `spawn --from` when neither an agent nor a harness is chosen ([handoffs](../codebase/rust-delivery.md#handoffs---from)).
 
 Re-entry from the session picker is in [session browse](session-browse.md).
