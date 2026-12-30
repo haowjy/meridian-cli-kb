@@ -2,6 +2,8 @@
 
 Merged into meridian-cli but not in use: the released Meridian is Python, and work on the Rust build is paused ([the Rust rewrite](rust-rewrite.md)).
 
+The words both this page and [the engine page](rust-engine.md) use: the **daemon** (`crates/meridian`) owns Meridian's state and delivers messages and reports. A **shim** is the process beside one running conversation that starts its CLI and speaks the CLI's protocol, using the engine. A **thread** is one lasting conversation, spawn or chat, and its **journal** is the file that records what happened in it. An **execution** is one stretch of work in it, from a prompt to the end of the reply.
+
 Delivery in `meridian-next` covers background agents, interactive chats (`meridian-next chat`), `attach --tui`, `--from`, and cross-project successor lineage across all five harnesses—Claude, Pi, Codex, OpenCode, and `agy`. Module invariants live in `crates/meridian/AGENTS.md` ("What a thread is sent", "Who may do what", and "Chats"), `crates/meridian-engine/AGENTS.md`, and `crates/meridian-engine/.context/clis.md`; per-CLI arrival measurements and TUI wire mechanics are in [message arrival proof](../research/message-arrival-proof.md) and [OpenCode](../harnesses/opencode.md#server-protocol-and-storage-opencode-267).
 
 In delivery, an **assignment** is one run of work a parent asked a child to do, a **debt** is the report that assignment owes to the parent that asked for it, and a **completion hold** keeps a parent's assignment open while owed reports remain ([completion hold](../spawns/completion-hold.md)).

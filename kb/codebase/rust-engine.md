@@ -2,6 +2,8 @@
 
 How `crates/meridian-engine` drives each harness, and how `meridian-next` limits and forks what it starts. Merged into meridian-cli but not in use: the released Meridian is Python, and work on the Rust build is paused ([the Rust rewrite](rust-rewrite.md)).
 
+The words both this page and [the delivery page](rust-delivery.md) use: the **daemon** (`crates/meridian`) owns Meridian's state and delivers messages and reports. A **shim** is the process beside one running conversation that starts its CLI and speaks the CLI's protocol, using the engine. A **thread** is one lasting conversation, spawn or chat, and its **journal** is the file that records what happened in it. An **execution** is one stretch of work in it, from a prompt to the end of the reply.
+
 ## The engine (`meridian-engine`)
 
 `crates/meridian-engine` starts, drives and cleans up one coding CLI with no dependency on the rest of Meridian, so Meridian's per-spawn shim process (which drives each child CLI under the long-lived daemon) and external runners such as Meridian Flow can share it. `core::Engine` and the CLI adapters decide without doing I/O, and the host carries out their steps. Their rules and per-CLI wire behavior live beside the code in the source checkout's `crates/meridian-engine/AGENTS.md` and `crates/meridian-engine/.context/clis.md`. Cross-cutting choices and rejected alternatives:
